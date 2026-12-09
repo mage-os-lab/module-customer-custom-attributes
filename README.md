@@ -58,7 +58,7 @@ and keep every answer on the order. Open source, for Magento Open Source and Mag
 **For store owners:** [guide for store owners](docs/merchant-guide.md) (installation and set-up in plain language, also as a PDF on
 the releases page). **For developers:** the [user guide](docs/guide/README.md) and the technical overview below.
 
-> Version 0.1.0: initial version. See [docs/STATUS.md](docs/STATUS.md) for what is built and verified.
+> Version 0.1.1. See [docs/STATUS.md](docs/STATUS.md) for what is built and verified.
 
 ## Goal
 
