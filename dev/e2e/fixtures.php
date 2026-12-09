@@ -20,7 +20,8 @@ declare(strict_types=1);
  *   php dev/e2e/fixtures.php delete-created <code>                delete an attribute a test created through the admin (its code starts with e2e_, or it has the label "ADM reserved column" of the ADM11 reserved-code test; any entity), no error when absent
  *   php dev/e2e/fixtures.php set-attribute <code> <required=0|1> <forms=a,b,...> <save_to_account=0|1>  change whether a fixture attribute is required and the forms it is in
  *   php dev/e2e/fixtures.php set-customer <email> <code=value>...  set custom attribute values on a customer (select: option label, several: a|b)
- *   php dev/e2e/fixtures.php set-address <email> [--add] <code=value>...   give a customer one saved address (`--add` adds a second one, not a default, and keeps the first) (default billing and shipping) with these custom address values (select: option label, several: a|b, date: YYYY-MM-DD); `--delete` instead of the pairs removes all saved addresses
+ *   php dev/e2e/fixtures.php clear-customer-value <email> <code>...   delete stored values of a customer straight in the database (no validation, no defaults); set-customer-option <email> <code> <option label> changes a stored option the same way (LUM10: a required attribute that is empty)
+ *   php dev/e2e/fixtures.php set-address <email> [--add] [--gb] <code=value>...   give a customer one saved address (`--add` adds a second one, not a default, and keeps the first; `--gb` makes it an address in Great Britain, for the Luma store) (default billing and shipping) with these custom address values (select: option label, several: a|b, date: YYYY-MM-DD); `--delete` instead of the pairs removes all saved addresses
  *   php dev/e2e/fixtures.php quote-address-saves   save a throw-away quote address four times (new values, identical, changed, identical) and print how many rows the value table was asked to write each time (JSON)
  *   php dev/e2e/fixtures.php set-website <code> <website_id> [enabled=0|1|-] [required=0|1|-] [default=text|-]   the per-website override of a fixture attribute (`-` = use the default of the attribute)
  *   php dev/e2e/fixtures.php create-customer <email> <website_id>   a customer on that website (E2E_CUSTOMER_PASSWORD is the password); purge deletes it when the e-mail contains e2e
@@ -66,7 +67,7 @@ if (PHP_SAPI !== 'cli') {
 }
 
 $command = $argv[1] ?? '';
-if (!in_array($command, ['seed', 'teardown', 'status', 'purge', 'delete-option', 'delete-attribute', 'set-customer', 'drop-quotes', 'set-attribute', 'delete-created', 'create-attributes', 'set-admin', 'delete-admin', 'secret-key', 'set-address', 'quote-address-saves', 'set-website', 'create-customer', 'bulk-attributes', 'bulk-addresses', 'bulk-clean', 'ensure-stock', 'set-visible-all', 'set-customer-group', 'rename-option', 'set-stock', 'add-form', 'create-raw-attribute', 'quote-snapshot', 'set-email-section', 'set-async-email', 'send-async-emails', 'set-translation', 'password-reset'], true)) {
+if (!in_array($command, ['seed', 'teardown', 'status', 'purge', 'delete-option', 'delete-attribute', 'set-customer', 'drop-quotes', 'set-attribute', 'delete-created', 'create-attributes', 'set-admin', 'delete-admin', 'secret-key', 'set-address', 'clear-customer-value', 'set-customer-option', 'quote-address-saves', 'set-website', 'create-customer', 'bulk-attributes', 'bulk-addresses', 'bulk-clean', 'ensure-stock', 'set-visible-all', 'set-customer-group', 'rename-option', 'set-stock', 'add-form', 'create-raw-attribute', 'quote-snapshot', 'set-email-section', 'set-async-email', 'send-async-emails', 'set-translation', 'password-reset'], true)) {
     fwrite(STDERR, "Usage: php dev/e2e/fixtures.php seed|teardown|status|purge|delete-option <code> <label>|delete-attribute <code>|set-customer <email> <code=value>...|delete-created <code>|drop-quotes <email>|set-attribute <code> required=0|1 forms=a,b\n");
     exit(2);
 }
@@ -172,7 +173,7 @@ $findRelations = static function () use ($objectManager, $fixtures): array {
 $customerRepository = $objectManager->get(CustomerRepositoryInterface::class);
 $findCustomer = static function (string $email) use ($customerRepository) {
     // accounts are per website: look on every website (the default lookup only covers the first)
-    foreach ([null, 2, 3] as $websiteId) {
+    foreach ([null, 2, 3, 4] as $websiteId) {
         try {
             return $customerRepository->get($email, $websiteId);
         } catch (\Magento\Framework\Exception\NoSuchEntityException $e) {
@@ -706,6 +707,35 @@ if ($command === 'set-customer') {
     exit(0);
 }
 
+if ($command === 'clear-customer-value' || $command === 'set-customer-option') {
+    // a stored value changed straight in the database, without the validation of the customer save (and so without the defaults
+    // set-customer gives to required attributes): clear-customer-value <email> <code>...  /  set-customer-option <email> <code> <option label>
+    $customer = $findCustomer((string) ($argv[2] ?? ''));
+    if ($customer === null) {
+        fwrite(STDERR, "Customer " . ($argv[2] ?? '') . " not found.\n");
+        exit(1);
+    }
+    $connection = $objectManager->get(ResourceConnection::class)->getConnection();
+    foreach ($command === 'clear-customer-value' ? array_slice($argv, 3) : [(string) ($argv[3] ?? '')] as $code) {
+        $attribute = $findAttribute('customer', $code);
+        if ($attribute === null) {
+            fwrite(STDERR, "$code is not a customer attribute.\n");
+            exit(2);
+        }
+        $where = ['attribute_id = ?' => (int) $attribute->getId(), 'entity_id = ?' => (int) $customer->getId()];
+        if ($command === 'clear-customer-value') {
+            $connection->delete($attribute->getBackendTable(), $where);
+            echo "cleared  $code of " . $argv[2] . "\n";
+        } else {
+            $id = $attribute->getSource()->getOptionId((string) ($argv[4] ?? ''));
+            $connection->update($attribute->getBackendTable(), ['value' => $id], $where);
+            echo "set      $code of " . $argv[2] . " to option " . $argv[4] . "\n";
+        }
+    }
+    $eavConfig->clear();
+    exit(0);
+}
+
 if ($command === 'set-address') {
     $email = (string) ($argv[2] ?? '');
     $customer = $findCustomer($email);
@@ -716,6 +746,9 @@ if ($command === 'set-address') {
     $objectManager->get(Registry::class)->register('isSecureArea', true);
     $addressRepository = $objectManager->get(\Magento\Customer\Api\AddressRepositoryInterface::class);
     // `--add` keeps the saved addresses and adds a second one (not a default)
+    // `--gb` makes it an address in Great Britain (the Luma store's only country) instead of Texas
+    $gb = in_array('--gb', $argv, true);
+    $argv = array_values(array_diff($argv, ['--gb']));
     $add = ($argv[3] ?? '') === '--add';
     if ($add) {
         array_splice($argv, 3, 1);
@@ -739,6 +772,9 @@ if ($command === 'set-address') {
         'firstname' => $add ? 'Bob' : 'Ada', 'lastname' => 'Saved', 'street' => [$add ? '2 Other Street' : '1 Saved Street'], 'city' => 'Austin', 'region_id' => 57,
         'postcode' => '78701', 'country_id' => 'US', 'telephone' => '5125550100', 'is_default_billing' => $add ? 0 : 1, 'is_default_shipping' => $add ? 0 : 1,
     ]);
+    if ($gb) {
+        $address->addData(['city' => 'London', 'region_id' => 0, 'region' => '', 'postcode' => 'SW1A 1AA', 'country_id' => 'GB', 'telephone' => '02075550100']);
+    }
     foreach (array_slice($argv, 3) as $pair) {
         [$code, $value] = array_pad(explode('=', $pair, 2), 2, '');
         if (!isset($definitions[$code]) && preg_match('/^e2e_a_/', $code) === 1 && $findAttribute('address', $code) !== null) {

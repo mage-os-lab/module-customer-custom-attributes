@@ -353,7 +353,7 @@ Attributes made by a data patch with a source model of their own (here Magento's
 | DEP17 | A value posted for a field hidden by a rule or the customer group (account and address book forms) | not saved; the stored value stays | ✅ automated: playwright/tests/dep14-account-address-hidden-required.spec.ts (found and fixed: only the browser hid it) |
 | DEP18 | A dependent field hidden and shown again before the next update | its old value is not sent | ✅ automated: playwright/tests/dep10-new-address-parent-changes.spec.ts (found and fixed: the cleared field kept its value in Magewire) |
 | DEP19 | Browser rule scripts (account forms, checkout address forms) against `Service/VisibilityResolver` | the same fields shown for every case (nested rules, multiple select parent, two rules, group restriction, circle) | ✅ automated: playwright/tests/dep19-browser-rules-agree.spec.ts with the cases of dev/e2e/rule-cases.json (fails when a script drifts, checked) |
-| DEP20 | Dropdown hidden by a rule in the address book form (field disabled, not sent) | nothing stored for a new address, the stored value kept for an existing one; no "Label: 0" in the address text | ✅ automated: playwright/tests/dep20-hidden-dropdown-not-zero.spec.ts (new address: nothing stored, no "Nested Middle: 0" in the address text; existing address keeps its value; failed before the fix); adapter StorefrontFormHiddenValuesTest. Manual 2026-11-27 also on Luma |
+| DEP20 | Dropdown hidden by a rule in the address book form (field disabled, not sent) | nothing stored for a new address, the stored value kept for an existing one; no "Label: 0" in the address text | ✅ automated: playwright/tests/lum1-account-forms.spec.ts |
 
 ### RAD. Radio buttons and checkboxes
 | ID | Test | Expected | Status |
@@ -448,16 +448,16 @@ CUS12). Checked by hand in the browser and with SQL on 2026-11-27; no Playwright
 
 | ID | Test | Expected | Status |
 |---|---|---|---|
-| LUM1 | Registration form | the customer attributes of "Customer Registration" above the button, required marks, radio and checkbox groups side by side; rules hide and show (Gold → dependent); values saved | ✅ manual |
-| LUM2 | Account Information form | saved values shown, hidden dependent disabled; date saved (CUS13) | ✅ manual |
-| LUM3 | Add/Edit Address form | address attributes before "Save Address", nested rules; values saved; address text "Label: value" on the address book cards; no "Label: 0" (DEP20) | ✅ manual |
-| LUM4 | Hyvä theme with the Luma layouts present | every field once (the `hyva_` layouts remove the Luma blocks): registration and address book | ✅ manual (Hyvä default theme 1.5.5) |
-| LUM5 | Guest checkout, shipping form | the "Checkout Address Forms" attributes after the core fields; rules for radio, checkbox group and multiple select parents; values restored after a reload | ✅ manual |
-| LUM6 | Shipping step → payment | values on `mageos_cca_quote_address_value`; multiple values as "17,18" (not with line breaks); no `-prepared-for-send` attribute | ✅ manual |
-| LUM7 | "Ship To" and billing details | "Label: value" with option labels, no empty lines, date without time | ✅ manual |
-| LUM8 | Billing address different from shipping (per payment method form) | fields and nested rules in the billing form; order snapshot of both addresses | ✅ manual (order with check / money order) |
-| LUM9 | Logged-in customer, saved address | address cards with "Label: value"; the saved address's values on the order snapshot; customer snapshot rows | ✅ manual |
-| LUM10 | Logged-in customer whose required customer attribute is hidden by a rule and empty | the checkout opens (core's customer validation would redirect to Account Information); with the rule's option chosen and the field empty the customer is still invalid | ✅ manual + CLI check of `AccountManagement::validate()` |
+| LUM1 | Registration form | the customer attributes of "Customer Registration" above the button, required marks, radio and checkbox groups side by side; rules hide and show (Gold → dependent); values saved | ✅ manual · automated: playwright/tests/lum1-account-forms.spec.ts |
+| LUM2 | Account Information form | saved values shown, hidden dependent disabled; date saved (CUS13) | ✅ manual · automated: playwright/tests/lum1-account-forms.spec.ts |
+| LUM3 | Add/Edit Address form | address attributes before "Save Address", nested rules; values saved; address text "Label: value" on the address book cards; no "Label: 0" (DEP20) | ✅ manual · automated: playwright/tests/lum1-account-forms.spec.ts |
+| LUM4 | Hyvä theme with the Luma layouts present | every field once (the `hyva_` layouts remove the Luma blocks): registration and address book | ✅ manual (Hyvä default theme 1.5.5) · automated: playwright/tests/lum1-account-forms.spec.ts |
+| LUM5 | Guest checkout, shipping form | the "Checkout Address Forms" attributes after the core fields; rules for radio, checkbox group and multiple select parents; values restored after a reload | ✅ manual · automated (rules, required fields, values; not the reload): playwright/tests/lum5-checkout-guest.spec.ts |
+| LUM6 | Shipping step → payment | values on `mageos_cca_quote_address_value`; multiple values as "17,18" (not with line breaks); no `-prepared-for-send` attribute | ✅ manual · automated: playwright/tests/lum5-checkout-guest.spec.ts |
+| LUM7 | "Ship To" and billing details | "Label: value" with option labels, no empty lines, date without time | ✅ manual · automated: playwright/tests/lum5-checkout-guest.spec.ts |
+| LUM8 | Billing address different from shipping (per payment method form) | fields and nested rules in the billing form; order snapshot of both addresses | ✅ manual (order with check / money order) · automated: playwright/tests/lum5-checkout-guest.spec.ts |
+| LUM9 | Logged-in customer, saved address | address cards with "Label: value"; the saved address's values on the order snapshot; customer snapshot rows | ✅ manual · automated: playwright/tests/lum9-checkout-logged-in.spec.ts |
+| LUM10 | Logged-in customer whose required customer attribute is hidden by a rule and empty | the checkout opens (core's customer validation would redirect to Account Information); with the rule's option chosen and the field empty the customer is still invalid | ✅ manual + CLI check of `AccountManagement::validate()` · automated: playwright/tests/lum9-checkout-logged-in.spec.ts (the checkout opens and the shown empty attribute still redirects; on `main` the first part passes too: the failure described for the backend validator plugin was not reproduced with the fixtures, only its unit test covers it) |
 | LUM11 | Server validation message at place order | order refused with the module's message | ✅ (found while testing: list values joined with line breaks were refused, fixed by LUM6) |
 
 ### ROB. Robustness

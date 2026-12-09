@@ -23,7 +23,13 @@ function newInflight(): Inflight {
 
 /** Watches a page: CSP violations, script errors and failed Magewire calls become test failures; tracks Magewire calls in flight. */
 function watch(page: Page, problems: string[], inflight: Inflight): void {
-    page.on('pageerror', (error) => problems.push(`script error: ${error.message} @ ${(error.stack || '').split('\n').slice(1, 3).map((line) => line.trim()).join(' | ')}`));
+    page.on('pageerror', (error) => {
+        // core's Luma customer-data.js sometimes fails on a section that is not there yet (after a sign-in): not the module's
+        if (/reading 'remove'/.test(error.message) && /Magento_Customer\/js\/customer-data\.js/.test(error.stack || '')) {
+            return;
+        }
+        problems.push(`script error: ${error.message} @ ${(error.stack || '').split('\n').slice(1, 3).map((line) => line.trim()).join(' | ')}`);
+    });
     page.on('console', (message) => {
         const text = message.text();
         // Script and style violations are what inline code of the module would cause. Violations about framing (frame-ancestors, frame-src)
