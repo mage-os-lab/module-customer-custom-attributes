@@ -101,6 +101,7 @@ php ... fixtures.php set-admin <e2e_acl...> <resource,...>   # a test admin whos
 php ... fixtures.php secret-key <route/controller/action> <form key>   # the admin URL key of an action for a session
 php ... fixtures.php set-address <email> <code=value>...   # one saved address (default billing and shipping) with custom values; `--delete` removes the saved addresses
 php ... fixtures.php delete-created <code>           # delete an attribute a test created through the admin (code starts with e2e_), no error when absent
+php ... fixtures.php set-website-config <path> <website id> <value|->   # a config value at website scope (`-` removes it); the test must set it back
 php ... fixtures.php set-attribute <code> required=0|1 forms=a,b   # change whether a fixture attribute is required and its forms (VAL6)
 php ... fixtures.php set-customer <email> <code=value>...  # set account values of the fixture customer (select: option label, several: a|b)
 php ... fixtures.php drop-quotes <email>             # give a customer no active cart

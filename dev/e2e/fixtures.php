@@ -20,6 +20,7 @@ declare(strict_types=1);
  *   php dev/e2e/fixtures.php delete-created <code>                delete an attribute a test created through the admin (its code starts with e2e_, or it has the label "ADM reserved column" of the ADM11 reserved-code test; any entity), no error when absent
  *   php dev/e2e/fixtures.php set-attribute <code> <required=0|1> <forms=a,b,...> <save_to_account=0|1>  change whether a fixture attribute is required and the forms it is in
  *   php dev/e2e/fixtures.php set-customer <email> <code=value>...  set custom attribute values on a customer (select: option label, several: a|b)
+ *   php dev/e2e/fixtures.php set-website-config <path> <website id> <value|->   one setting of one website ("-" removes it), e.g. checkout/options/display_billing_address_on (LUM, the shared billing form)
  *   php dev/e2e/fixtures.php clear-customer-value <email> <code>...   delete stored values of a customer straight in the database (no validation, no defaults); set-customer-option <email> <code> <option label> changes a stored option the same way (LUM10: a required attribute that is empty)
  *   php dev/e2e/fixtures.php set-address <email> [--add] [--gb] <code=value>...   give a customer one saved address (`--add` adds a second one, not a default, and keeps the first; `--gb` makes it an address in Great Britain, for the Luma store) (default billing and shipping) with these custom address values (select: option label, several: a|b, date: YYYY-MM-DD); `--delete` instead of the pairs removes all saved addresses
  *   php dev/e2e/fixtures.php quote-address-saves   save a throw-away quote address four times (new values, identical, changed, identical) and print how many rows the value table was asked to write each time (JSON)
@@ -67,7 +68,7 @@ if (PHP_SAPI !== 'cli') {
 }
 
 $command = $argv[1] ?? '';
-if (!in_array($command, ['seed', 'teardown', 'status', 'purge', 'delete-option', 'delete-attribute', 'set-customer', 'drop-quotes', 'set-attribute', 'delete-created', 'create-attributes', 'set-admin', 'delete-admin', 'secret-key', 'set-address', 'clear-customer-value', 'set-customer-option', 'quote-address-saves', 'set-website', 'create-customer', 'bulk-attributes', 'bulk-addresses', 'bulk-clean', 'ensure-stock', 'set-visible-all', 'set-customer-group', 'rename-option', 'set-stock', 'add-form', 'create-raw-attribute', 'quote-snapshot', 'set-email-section', 'set-async-email', 'send-async-emails', 'set-translation', 'password-reset'], true)) {
+if (!in_array($command, ['seed', 'teardown', 'status', 'purge', 'delete-option', 'delete-attribute', 'set-customer', 'drop-quotes', 'set-attribute', 'delete-created', 'create-attributes', 'set-admin', 'delete-admin', 'secret-key', 'set-address', 'clear-customer-value', 'set-customer-option', 'quote-address-saves', 'set-website', 'create-customer', 'bulk-attributes', 'bulk-addresses', 'bulk-clean', 'ensure-stock', 'set-visible-all', 'set-customer-group', 'set-website-config', 'rename-option', 'set-stock', 'add-form', 'create-raw-attribute', 'quote-snapshot', 'set-email-section', 'set-async-email', 'send-async-emails', 'set-translation', 'password-reset'], true)) {
     fwrite(STDERR, "Usage: php dev/e2e/fixtures.php seed|teardown|status|purge|delete-option <code> <label>|delete-attribute <code>|set-customer <email> <code=value>...|delete-created <code>|drop-quotes <email>|set-attribute <code> required=0|1 forms=a,b\n");
     exit(2);
 }
@@ -1103,6 +1104,22 @@ if ($command === 'set-visible-all') {
     }
     $objectManager->get(\Magento\Framework\App\Cache\TypeListInterface::class)->cleanType('eav');
     $eavConfig->clear();
+    exit(0);
+}
+
+if ($command === 'set-website-config') {
+    // a setting of one website (core_config_data, scope websites): set-website-config <path> <website id> <value|->; "-" removes the row
+    $path = (string) ($argv[2] ?? '');
+    $websiteId = (int) ($argv[3] ?? 0);
+    $value = (string) ($argv[4] ?? '');
+    if ($path === '' || $websiteId === 0 || $value === '') {
+        fwrite(STDERR, "Usage: set-website-config <path> <website id> <value|->\n");
+        exit(2);
+    }
+    $writer = $objectManager->get(\Magento\Framework\App\Config\Storage\WriterInterface::class);
+    $value === '-' ? $writer->delete($path, 'websites', $websiteId) : $writer->save($path, $value, 'websites', $websiteId);
+    $objectManager->get(\Magento\Framework\App\Cache\TypeListInterface::class)->cleanType('config');
+    echo "set      $path on website $websiteId: $value\n";
     exit(0);
 }
 

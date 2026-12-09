@@ -458,7 +458,22 @@ CUS12). Checked by hand in the browser and with SQL on 2026-11-27; no Playwright
 | LUM8 | Billing address different from shipping (per payment method form) | fields and nested rules in the billing form; order snapshot of both addresses | ✅ manual (order with check / money order) · automated: playwright/tests/lum5-checkout-guest.spec.ts |
 | LUM9 | Logged-in customer, saved address | address cards with "Label: value"; the saved address's values on the order snapshot; customer snapshot rows | ✅ manual · automated: playwright/tests/lum9-checkout-logged-in.spec.ts |
 | LUM10 | Logged-in customer whose required customer attribute is hidden by a rule and empty | the checkout opens (core's customer validation would redirect to Account Information); with the rule's option chosen and the field empty the customer is still invalid | ✅ manual + CLI check of `AccountManagement::validate()` · automated: playwright/tests/lum9-checkout-logged-in.spec.ts (the checkout opens and the shown empty attribute still redirects; on `main` the first part passes too: the failure described for the backend validator plugin was not reproduced with the fixtures, only its unit test covers it) |
-| LUM11 | Server validation message at place order | order refused with the module's message | ✅ (found while testing: list values joined with line breaks were refused, fixed by LUM6) |
+| LUM11 | Server validation message at place order | order refused with the module's message | ✅ automated: playwright/tests/lum11-checkout-more.spec.ts (REST: missing required value, non-existent option; a valid order passes) · (found while testing: list values joined with line breaks were refused, fixed by LUM6) |
+| LUM12 | Customer group restriction in the Luma checkout | a Wholesale-only field is hidden for a guest and a General customer, shown to a Wholesale customer; the quote is read by e-mail | ✅ automated: playwright/tests/lum11-checkout-more.spec.ts |
+| LUM13 | Field hidden by a rule in the shipping and in the billing form | the field is emptied; its value does not reach the quote | ✅ automated: playwright/tests/lum11-checkout-more.spec.ts |
+| LUM14 | Billing form of the Stripe payment method | the attributes and the rules are there (not paid here) | ✅ automated: playwright/tests/lum11-checkout-more.spec.ts |
+| LUM15 | Shared billing form (`checkout/options/display_billing_address_on` = 1) | attributes and rules in the shared form; its values go on the order | ✅ automated: playwright/tests/lum11-checkout-more.spec.ts (the config is set and removed by the test) |
+| LUM16 | Content Security Policy enforced (not report-only) on registration, account, address form and checkout | the policy header is sent; no violation; rules still work | ✅ automated: playwright/tests/lum16-csp-and-websites.spec.ts |
+| LUM17 | The same e-mail registered on the Luma and on the Hyvä website | each website shows its own values | ✅ automated: playwright/tests/lum16-csp-and-websites.spec.ts |
+| LUM5b | Reload of the Luma checkout | typed values of plain fields are kept (guest, before and after the shipping step; logged-in without a saved address) | ✅ automated; a value typed in a **dependent** field is lost after a reload: known gap, kept as an expected-failure test (`test.fail`) that turns red when it is fixed |
+
+### HYV. Hyvä side with the Luma support in place
+| ID | Test | Expected | Status |
+|---|---|---|---|
+| HYV1 | A Hyvä customer whose required attribute is hidden by a rule and empty; the same attribute shown and empty | account form saves and the checkout opens; when shown, the account form still asks for the value | ✅ automated: playwright/tests/hyv1-luma-pr-regressions.spec.ts |
+| HYV2 | Hyvä pages with the Luma layouts present | every field once, no RequireJS, no Luma (Knockout) field names | ✅ automated: same file |
+| HYV3 | Visibility script of the Hyvä account forms (shared template) | rules show and hide the dependent field; no CSP violation | ✅ automated: same file |
+| HYV4 | Admin label of the checkout address form | "Checkout Address Forms" offered on an address attribute | ✅ automated: same file |
 
 ### ROB. Robustness
 | ID | Test | Expected | Status |

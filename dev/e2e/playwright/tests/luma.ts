@@ -22,8 +22,13 @@ export function setLumaSavedAddress(email: string, values: Record<string, string
 /** Adds the test product to the cart of the page's session and opens the Luma checkout (shipping step). */
 export async function openLumaCheckout(page: Page, guest = true): Promise<void> {
     await page.goto(`${LUMA}${PRODUCT}`);
-    await page.locator('#product-addtocart-button').click();
-    await expect(page.locator('.message-success, .counter-number').first()).toBeVisible({ timeout: 30_000 });
+    // the add to cart request must be answered before the checkout is opened (a cart that is still empty redirects to the cart page)
+    const [added] = await Promise.all([
+        page.waitForResponse((response) => /checkout\/cart\/add/.test(response.url()), { timeout: 30_000 }),
+        page.locator('#product-addtocart-button').click(),
+    ]);
+    expect(added.status()).toBeLessThan(400);
+    await expect(page.locator('.message-success').first()).toBeVisible({ timeout: 30_000 });
     await page.waitForTimeout(1500);
     await page.goto(`${LUMA}/checkout/`, { waitUntil: 'domcontentloaded' });
     if (guest) {
@@ -79,3 +84,11 @@ export async function expectQuoteAddress(quoteValues: () => Record<string, strin
         }
     }, { timeout: 30_000 }).toMatchObject(expected);
 }
+
+/** A setting of the Luma website (`fixtures.php set-website-config`); `'-'` removes it. */
+export function setLumaConfig(path: string, value: string): void {
+    benchCommand('E2E_FIXTURE_CMD', ['set-website-config', path, String(LUMA_WEBSITE_ID), value]);
+}
+
+/** The e2e fixtures' product (a simple, in-stock one). */
+export const PRODUCT_SKU = process.env.E2E_SKU || '24-MB04';

@@ -450,7 +450,9 @@ export async function sections(page: Page): Promise<Record<string, string[]>> {
         document.querySelectorAll<HTMLElement>('[data-mageos-cca-customer]').forEach((section) => {
             const codes = [...section.querySelectorAll<HTMLElement>('.mageos-cca-field')]
                 .filter((element) => element.offsetParent !== null)
-                .map((element) => element.dataset.code || '');
+                .map((element) => element.dataset.code || '')
+                // only the test fixtures: a bench's own attributes (shown in the same sections) are not part of what is compared
+                .filter((code) => code.startsWith('e2e_'));
             if (codes.length) {
                 result[section.dataset.mageosCcaCustomer || ''] = codes;
             }
