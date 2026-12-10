@@ -7,6 +7,8 @@ For what the module does, see the [user guide](docs/guide/README.md).
 
 ## [Unreleased]
 
+## [0.1.2] - 2026-12-10
+
 ### Added
 - **Luma support** ([guide](docs/guide/10-luma.md)): the custom attributes of the registration, Account Information and Add/Edit
   Address forms, and the address attributes of the Luma checkout (shipping and billing address forms) with client validation,
