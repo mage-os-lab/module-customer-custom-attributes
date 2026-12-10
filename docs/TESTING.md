@@ -330,6 +330,7 @@ Attributes made by a data patch with a source model of their own (here Magento's
 | VAL7 | Virtual cart: shipping values not validated | placed | ✅ automated: playwright/tests/val7-virtual-cart.spec.ts |
 | VAL8 | Multiselect with an unknown id | rejected | ✅ automated: api.php |
 | VAL9 | Admin Edit Order Address and order create with a required attribute hidden by its rule | not required by the server; its value is removed | ✅ automated (Edit Order Address and order create): playwright/tests/val4-edit-order-address.spec.ts (the admin form itself applies no rules in the browser and still asks for the field) |
+| VAL10 | Core's validation of the whole customer (`AccountManagement::validate()`, run before the Luma checkout opens) with a required attribute hidden by a rule and empty; the same with the attribute shown | accepted when hidden, refused when shown; the customer API saves the customer when hidden | ✅ automated: playwright/tests/val10-hidden-required-backend.spec.ts (fails with `Plugin\EavBackendRequiredForHiddenAttribute` switched off) |
 
 ### DEP. Dependencies and customer groups
 | ID | Test | Expected | Status |
@@ -465,7 +466,7 @@ CUS12). Checked by hand in the browser and with SQL on 2026-11-27; no Playwright
 | LUM15 | Shared billing form (`checkout/options/display_billing_address_on` = 1) | attributes and rules in the shared form; its values go on the order | ✅ automated: playwright/tests/lum11-checkout-more.spec.ts (the config is set and removed by the test) |
 | LUM16 | Content Security Policy enforced (not report-only) on registration, account, address form and checkout | the policy header is sent; no violation; rules still work | ✅ automated: playwright/tests/lum16-csp-and-websites.spec.ts |
 | LUM17 | The same e-mail registered on the Luma and on the Hyvä website | each website shows its own values | ✅ automated: playwright/tests/lum16-csp-and-websites.spec.ts |
-| LUM5b | Reload of the Luma checkout | typed values of plain fields are kept (guest, before and after the shipping step; logged-in without a saved address) | ✅ automated; a value typed in a **dependent** field is lost after a reload: known gap, kept as an expected-failure test (`test.fail`) that turns red when it is fixed |
+| LUM5b | Reload of the Luma checkout | typed values are kept: plain fields (guest, before and after the shipping step; logged-in without a saved address) and values typed in a field that a rule shows | ✅ automated: playwright/tests/lum11-checkout-more.spec.ts (found while testing: the dependent value was lost, because js/checkout/visibility emptied the field before the restored parent value was applied; fixed) |
 
 ### HYV. Hyvä side with the Luma support in place
 | ID | Test | Expected | Status |
