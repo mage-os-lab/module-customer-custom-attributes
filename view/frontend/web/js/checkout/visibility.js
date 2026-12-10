@@ -7,7 +7,9 @@
  * Same rules as Service\VisibilityResolver on the server and form/visibility.phtml in the account forms: an attribute
  * without rules is visible; one with rules is visible when a rule matches a visible parent that has the option (rules
  * nest); a group restriction hides it from other customer groups. A hidden field is disabled (so it is not validated)
- * and emptied (the server does not keep the value of a hidden attribute either).
+ * and emptied (the server does not keep the value of a hidden attribute either). In the first moments after a form appears
+ * the emptying waits until the values stop changing: after a reload the checkout restores the typed values field by field,
+ * and a dependent field that is restored before its parent must not be emptied in between. Later it is emptied at once.
  */
 define([
     'uiComponent',
@@ -21,7 +23,9 @@ define([
             rules: [],
             restrictions: {},
             groupId: null,
-            fieldsets: []
+            fieldsets: [],
+            clearDelay: 400,
+            settleTime: 3000
         },
 
         /** @inheritdoc */
@@ -40,14 +44,30 @@ define([
         watchFieldset: function (fieldset) {
             var fields = {},
                 waiting = this.codes.length,
-                self = this;
+                timer = null,
+                started = null,
+                self = this,
+                update = function () {
+                    self.apply(fields);
+                    clearTimeout(timer);
+                    started = started || Date.now();
+
+                    if (Date.now() - started > self.settleTime) {
+                        self.clearHidden(fields);
+
+                        return;
+                    }
+                    timer = setTimeout(function () {
+                        self.clearHidden(fields);
+                    }, self.clearDelay);
+                };
 
             this.codes.forEach(function (code) {
                 registry.get(fieldset + '.' + code, function (field) {
                     fields[code] = field;
                     field.value.subscribe(function () {
                         if (!waiting) {
-                            self.apply(fields);
+                            update();
                         }
                     });
                     waiting--;
@@ -55,7 +75,7 @@ define([
                     // only once every field of the form is there: a parent registered later must not hide (and empty)
                     // a dependent field with a default value
                     if (!waiting) {
-                        self.apply(fields);
+                        update();
                     }
                 });
             });
@@ -133,8 +153,7 @@ define([
          * @param {Object} fields the fields of one address form by attribute code
          */
         apply: function (fields) {
-            var visible = this.resolve(fields),
-                self = this;
+            var visible = this.resolve(fields);
 
             Object.keys(fields).forEach(function (code) {
                 var field = fields[code],
@@ -146,8 +165,21 @@ define([
                 if (field.disabled() === show) {
                     field.disabled(!show);
                 }
-                if (!show && self.valuesOf(field).length) {
-                    field.clear();
+            });
+        },
+
+        /**
+         * Empties the fields the rules hide (after the values have settled, see the top of the file).
+         *
+         * @param {Object} fields the fields of one address form by attribute code
+         */
+        clearHidden: function (fields) {
+            var visible = this.resolve(fields),
+                self = this;
+
+            Object.keys(fields).forEach(function (code) {
+                if (!visible[code] && self.valuesOf(fields[code]).length) {
+                    fields[code].clear();
                 }
             });
         }

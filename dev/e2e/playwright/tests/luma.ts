@@ -28,8 +28,8 @@ export async function openLumaCheckout(page: Page, guest = true): Promise<void> 
         page.locator('#product-addtocart-button').click(),
     ]);
     expect(added.status()).toBeLessThan(400);
-    await expect(page.locator('.message-success').first()).toBeVisible({ timeout: 30_000 });
-    await page.waitForTimeout(1500);
+    // let the cart section of the browser storage catch up
+    await page.waitForTimeout(3000);
     await page.goto(`${LUMA}/checkout/`, { waitUntil: 'domcontentloaded' });
     if (guest) {
         await expect(page.locator('#shipping-new-address-form input[name="firstname"]')).toBeVisible({ timeout: 60_000 });

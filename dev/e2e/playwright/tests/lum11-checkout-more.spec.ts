@@ -50,11 +50,9 @@ test('LUM5: the typed values come back after a reload (guest, before and after t
     }
 });
 
-// FINDING: after a reload the checkout restores the parents but the fields that depend on them come back empty (js/checkout/visibility
-// hides and empties them before the restored parent values are applied). The test states the wanted behaviour and is expected to fail
-// until that is fixed: when it starts to pass, Playwright reports it, and the `test.fail` is to be removed.
+// After a reload the checkout restores the parents and the dependent fields field by field: js/checkout/visibility empties a hidden field
+// only after the values have settled (it used to empty a dependent field before its restored parent was applied).
 test('LUM5: a value typed in a dependent field is still there after a reload', { tag: ['@LUM5', '@LUM'] }, async ({ page }) => {
-    test.fail(true, 'known problem: a dependent value is lost on reload (see the comment above)');
     await openLumaCheckout(page);
     await fillLumaShipping(page, { email: uniqueEmail('lumreloaddep') });
     await ship(page, 'e2e_a_nroot').selectOption({ label: 'On' });
@@ -175,6 +173,9 @@ test('LUM13: a field the rules hide is emptied; its value does not reach the quo
     await ship(page, 'e2e_a_nroot').selectOption({ label: 'Off' });
     await expect(ship(page, 'e2e_a_nsel')).toBeHidden();
     await expect(ship(page, 'e2e_a_ndep')).toBeHidden();
+    // in the first seconds after the form appears the checkout empties what it hides a moment later (js/checkout/visibility waits until
+    // the restored values have settled); later it does so at once
+    await page.waitForTimeout(800);
     // back On: the middle field is empty again and the leaf stays hidden (the checkout empties what it hides)
     await ship(page, 'e2e_a_nroot').selectOption({ label: 'On' });
     await expect(ship(page, 'e2e_a_nsel')).toHaveValue('');

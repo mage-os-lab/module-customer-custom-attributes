@@ -22,6 +22,8 @@ declare(strict_types=1);
  *                                                          Used by count-queries.sh; this command does not start Magento, so it adds nothing to the log.
  *   php dev/e2e/assertions.php resolve cases               the cases of rule-cases.json with the visible codes Service\VisibilityResolver
  *                                                          gives and the restrictions the browser gets (JSON; DEP19)
+ *   php dev/e2e/assertions.php validate-customer <email>   core's validation of the whole customer (AccountManagement::validate(), the check the
+ *                                                          Luma checkout runs before it opens, and the customer model's validate()): valid or the messages (VAL10)
  *   php dev/e2e/assertions.php browser-script account|checkout   the inline rule script of form/visibility.phtml or hyva-checkout/visibility.phtml,
  *                                                          with __CONFIG__ where the template puts its JSON (DEP19)
  *
@@ -41,7 +43,7 @@ if (PHP_SAPI !== 'cli') {
 
 $command = $argv[1] ?? '';
 $argument = $argv[2] ?? '';
-if (!in_array($command, ['check', 'order', 'customer', 'quote', 'attribute', 'queries', 'perf', 'providers', 'address-api', 'quote-rows', 'render-address', 'orders-of', 'mail', 'mail-delete', 'query-log', 'resolve', 'browser-script'], true) || (!in_array($command, ['check', 'queries', 'perf', 'providers'], true) && $argument === '')) {
+if (!in_array($command, ['check', 'order', 'customer', 'quote', 'attribute', 'queries', 'perf', 'providers', 'address-api', 'quote-rows', 'render-address', 'orders-of', 'mail', 'mail-delete', 'query-log', 'resolve', 'browser-script', 'validate-customer'], true) || (!in_array($command, ['check', 'queries', 'perf', 'providers'], true) && $argument === '')) {
     fwrite(STDERR, "Usage: php dev/e2e/assertions.php check | order <increment_id> | customer <email> | quote <email> | attribute <customer|address> <code>\n");
     exit(2);
 }
@@ -548,6 +550,36 @@ if (!$customerRow && $command === 'customer') {
     exit(1);
 }
 $customerId = $customerRow ? (int) $customerRow['entity_id'] : 0;
+
+if ($command === 'validate-customer') {
+    // the area of the storefront: the plugins of the frontend area (etc/frontend/di.xml) apply as in a checkout request
+    $objectManager->get(\Magento\Framework\App\State::class)->setAreaCode('frontend');
+    $repository = $objectManager->get(\Magento\Customer\Api\CustomerRepositoryInterface::class);
+    $data = $repository->getById($customerId);
+    $account = $objectManager->get(\Magento\Customer\Api\AccountManagementInterface::class)->validate($data);
+    $model = $objectManager->create(\Magento\Customer\Model\Customer::class)->load($customerId);
+    $modelErrors = [];
+    try {
+        $modelResult = $model->validate();
+        if ($modelResult !== true) {
+            $modelErrors = array_map('strval', (array) $modelResult);
+        }
+    } catch (\Throwable $exception) {
+        $modelErrors = [$exception->getMessage()];
+    }
+    // the validator the plugin wraps, on the loaded customer model
+    $backend = $objectManager->create(\Magento\Eav\Model\Validator\Attribute\Backend::class);
+    $backendValid = $backend->isValid($model);
+    $json([
+        'backend_validator_valid' => $backendValid,
+        'backend_validator_messages' => array_map('strval', array_merge(...array_values($backend->getMessages() ?: [[]]))),
+        'account_management_valid' => $account->isValid(),
+        'account_management_messages' => $account->getMessages(),
+        'model_valid' => $modelErrors === [],
+        'model_messages' => $modelErrors,
+    ]);
+    exit(0);
+}
 
 if ($command === 'customer') {
     // Read through the EAV models so every backend type is covered; only user-defined attributes of the customer and its addresses.
