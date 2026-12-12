@@ -22,6 +22,9 @@ parameters:
         - '#Use service contracts to persist entities#'
         - '#Call to an undefined method Magento\\Framework\\(Controller\\ResultInterface|App\\RequestInterface|Event|DataObject)::#'
         - '#Call to an undefined method Magento\\(Eav\\Model\\Entity\\Attribute\\AbstractAttribute|Sales\\Api\\Data\\\w+|Framework\\DB\\Adapter\\AdapterInterface)::#'
+        # Generated factories and extension classes do not exist where the store's code has not been generated (CI)
+        - '#(unknown class|invalid type|unknown class) .*(Factory|Extension\w*)(Interface)?\b#'
+        - '#on an unknown class .*(Factory|Extension\w*)#'
         - '#Using nullsafe method call on non-nullable type#'
         - '#Constant BP not found#'
         - '#getAllOptions\(\) invoked with 1 parameter#'
