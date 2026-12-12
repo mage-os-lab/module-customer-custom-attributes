@@ -9,7 +9,7 @@
     "admin_ux": "pass",
     "ci": "pass",
     "static_analysis": "pass",
-    "tests": "partial",
+    "tests": "pass",
     "security": "pass",
     "documentation": "pass",
     "hygiene": "pass"
@@ -30,7 +30,7 @@
     }
   },
   "notes": [
-    "No Test/Integration: the integration_test job is switched off in .github/check-extension.json",
+    "Integration tests cover the way from the cart to the order only; admin screens are covered by the browser suite",
     "Unit, adapter and browser tests exist; the browser suite (dev/e2e) does not run in CI",
     "The three checkout templates copied from magento/module-checkout keep Adobe's 'All Rights Reserved' notice next to their OSL-3.0/AFL-3.0 origin",
     "PHPCS: line length is not enforced and dev/ is excluded"

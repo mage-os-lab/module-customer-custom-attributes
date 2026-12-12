@@ -10,6 +10,7 @@ For what the module does, see the [user guide](docs/guide/README.md).
 ### Added
 - `SECURITY.md`: how to report a vulnerability.
 - `.mage-os-standards.json`: the result of the Mage-OS module-standards review.
+- Integration tests (`Test/Integration`) of the values on their way from the cart to the order; CI runs them.
 - CI runs the Mage-OS check-extension checks and `composer audit`; Dependabot keeps Composer and GitHub Actions current.
 
 ### Changed

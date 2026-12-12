@@ -51,8 +51,9 @@ full run and without `--variants`; after the fixes each failing spec passed on a
 changes were not all repeated. Failures found were in the test tooling: a static call and a template pattern in
 `assertions.php`, a shared customer left on an option that requires more attributes (SNAP11), and a session race for a new
 visitor on product pages with Stripe (a REST or Magewire reply without a session replaces the one holding the cart; the
-checkout helpers now get a session first). The CI job for integration tests is switched off in `.github/check-extension.json`: the module has no `Test/Integration`
-yet. Switch it on again when there is one.
+checkout helpers now get a session first). `Test/Integration` holds four tests of the way from the cart to the order (values kept after the attribute is deleted, a
+required value, an attribute outside the checkout, saved address and account values); CI runs them on Mage-OS. They passed here
+on Magento 2.4.9 with the third-party modules switched off in the test installation.
 
 After the `(string)` casts in the admin controllers and the attribute edit block, the admin and ACL browser specs were run again
 (48 browser tests, 75 API checks and 21 database checks, no failures).
