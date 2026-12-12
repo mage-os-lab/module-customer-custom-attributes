@@ -7,6 +7,21 @@ For what the module does, see the [user guide](docs/guide/README.md).
 
 ## [Unreleased]
 
+### Added
+- `SECURITY.md`: how to report a vulnerability.
+- CI runs the Mage-OS check-extension checks and `composer audit`; Dependabot keeps Composer and GitHub Actions current.
+
+### Changed
+- PHPStan runs at level 8 (was 5); type declarations and null checks were completed for it.
+- The Composer package now includes `Test/` and `phpstan.neon.dist`.
+- `composer.json` requires version ranges instead of `*` for the Magento packages and `psr/log`.
+- `composer.json` has no `version` field any more: the version comes from the git tag. `main` is aliased to `0.1.x-dev`.
+- Admin error messages that carry a value (attribute code, website settings, length and date limits) can be translated.\n- `i18n/en_US.csv` lists the labels and validation messages that are translated through variables, and three checkout phrases.
+- PHPCS with the Magento2 standard reports nothing (`phpcs.xml.dist`, line length and `dev/` excluded): docblocks were completed,
+  and the static helper methods of `VisibilityResolver`, `AttributeCodeValidator`, `CheckoutPositions`, `EmailTypes`,
+  `OptionKeyGuard`, `RequiredFlag`, `AddressTextBuilder` and `RequiredFormWarning` became instance methods. Code that called them
+  statically, or that extends a class whose constructor gained one of these dependencies, has to be updated.
+
 ## [0.1.2] - 2026-12-10
 
 ### Added

@@ -15,7 +15,7 @@ ever sits inside the module (`setup:di:compile` scans the module folder and woul
 extra flags to the PHP syntax check (for example `PHP_OPTS=-n` when `php -l` crashes with your ini files).
 
 The plugins and observers that carry logic have adapter tests in `Test/Magento`: they mock Magento classes, so they run inside a
-Magento install with its PHPUnit, from the Magento root (CI runs them in its Mage-OS job):
+Magento install with its PHPUnit, from the Magento root (CI runs them in its adapter job):
 
 ```bash
 vendor/bin/phpunit -c <module path>/phpunit.magento.xml.dist
@@ -31,7 +31,7 @@ bin/magento setup:di:compile
 vendor/bin/phpstan analyse -c <path to module>/phpstan.neon.dist
 ```
 
-`phpstan.neon.dist` runs level 5 and ignores Magento's own typing habits (documented in the file). After `setup:di:compile`
+`phpstan.neon.dist` runs level 8 and ignores Magento's own typing habits (documented in the file). After `setup:di:compile`
 on a development install, delete `generated/code/*` and `generated/metadata/*` and flush the cache to return to on-demand
 generation. The main module must compile without Hyvä Checkout installed: only the companion module
 (`mage-os/module-customer-custom-attributes-hyva-checkout`) may reference Hyvä Checkout classes.
@@ -124,7 +124,7 @@ browser, a second store or a card flow, ❌ fails. After each checkout case run 
 | INS5 | `setup:di:compile` | no errors | ✅ · automated: `dev/e2e/check-modules.sh` (on demand; the generated code is deleted afterwards) |
 | INS6 | Main module classes load with Hyvä classes blocked from autoloading | all load | ✅ · automated: `dev/e2e/check-install.sh` (`check-classes.php`; checked with another blocked prefix to prove it can fail) |
 | INS7 | `setup:di:compile` with Hyvä Checkout, its dependants and the companion module disabled | no errors | ✅ (the Hyvä files stay on disk, so a fully Hyvä-free codebase is not proven) · automated: `dev/e2e/check-modules.sh` (on demand; Hyva_Checkout, Hyva_CheckoutStripe and the companion disabled) |
-| INS8 | PHPStan level 5 | no errors | ✅ · automated: `dev/e2e/check-install.sh` (on demand) |
+| INS8 | PHPStan level 8 | no errors | ✅ · automated: `dev/e2e/check-install.sh` (on demand) |
 | INS9 | `module:disable` + `setup:upgrade`: storefront, checkout and admin order view still work; re-enable keeps the order snapshots | pages work, an order can be placed; the five whitelisted tables (quote values, relations, group restrictions) are dropped by `setup:upgrade` and come back empty (Magento's declarative schema); **the two order snapshot tables are kept with all their rows** (not in the whitelist), documented in the guide | ✅ · automated: `dev/e2e/check-modules.sh --only ins9` (on demand; checks that five tables are dropped and the two snapshot tables keep their rows, an order is placed and the admin order view opens with the module off, the tables come back and the snapshot rows are still there, an order carries its values again) |
 | INS10 | Disable the modules, `module:uninstall -r` | seven tables and the two form assignments removed, registry and Composer entries removed; EAV attributes stay | ✅ |
 | INS11 | Static content deploy and Hyvä Tailwind build | no errors | ✅ checked by `dev/e2e/check-deploy.sh` (run on demand, not part of run-all): `hyva:config:generate` lists the module and its companion, `npm run build` in the theme succeeds, the 14 Tailwind-looking classes of the templates have a rule in the compiled stylesheet (an empty stylesheet fails the same check), `setup:static-content:deploy -f` for the storefront theme and the admin theme succeeds without errors and deploys the compiled stylesheet; the files it touches are put back |

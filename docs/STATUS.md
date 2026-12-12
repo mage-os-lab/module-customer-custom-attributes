@@ -29,12 +29,12 @@ listed one by one in [TESTING.md](TESTING.md); the code map is in [ARCHITECTURE.
 - **Saved address missing a required attribute:** checkout notice with an edit link, clear place-order message.
 - **API:** `custom_attributes` on cart addresses and `customers/me`; extension attributes `custom_attribute_values` (order addresses)
   and `customer_attribute_values` (orders).
-- **Release tooling:** `dev/check.sh` (251 unit tests of `Service/` and the schema whitelist), `phpunit.magento.xml.dist` (adapter tests of plugins and observers, run in a
-  Magento install and in CI), `phpstan.neon.dist` (level 5), `i18n/en_US.csv`, `CHANGELOG.md`,
-  `.github/workflows/ci.yml`, `Setup/Uninstall` (drops the tables and form assignments; attributes stay).
+- **Release tooling:** `dev/check.sh` (269 unit tests of `Service/` and the schema whitelist), `phpunit.magento.xml.dist` (adapter tests of plugins and observers, run in a
+  Magento install and in CI), `phpstan.neon.dist` (level 8), `i18n/en_US.csv`, `CHANGELOG.md`,
+  `.github/workflows/` (the Mage-OS check-extension checks, a dependency audit and the adapter tests), `Setup/Uninstall` (drops the tables and form assignments; attributes stay).
 
 ## Verified
-`setup:di:compile`, PHPStan level 5, the unit tests, the install and uninstall paths, and the feature areas marked ✅ in
+`setup:di:compile`, PHPStan level 8, the unit tests, the install and uninstall paths, and the feature areas marked ✅ in
 [TESTING.md](TESTING.md) (checkout persistence, orders, address book, snapshots, admin screens, ACL, display, API, customer
 attributes, admin orders, validation, dependencies, radio/checkbox, REST, website scope, saved-address notice) on Magento 2.4.9
 with Hyvä Theme and Hyvä Checkout (one-page variant).
@@ -43,6 +43,15 @@ Automated end-to-end checks (REST suite, database checks, browser tests; `dev/e2
 mobile checkouts, `--quick` for the main paths only) cover the rows marked `automated` in
 TESTING.md, among them the dependency rows DEP12 to DEP16. They found one bug, now fixed: the account address form could not be saved
 when a required attribute was hidden by a dependency rule (DEP14), and the same for the account information form with a required customer attribute (CUS8). A required address attribute that is only in the address book form blocks the checkout (core's behaviour, kept); the admin warns about it (VAL6).
+
+Run of 2026-12-12 (PHPStan level 8, PHPCS and translation changes, with the companion's level 8 changes): PHPStan and PHPCS
+report nothing, the unit and adapter tests pass and `setup:di:compile` succeeds. The browser specs were run in targeted groups
+(admin, ACL, validation, customer, snapshot, Luma, Hyvä, checkout, dependency, radio/checkbox and website scope), not as one
+full run and without `--variants`; after the fixes each failing spec passed on a re-run, but the groups run before the last
+changes were not all repeated. Failures found were in the test tooling: a static call and a template pattern in
+`assertions.php`, a shared customer left on an option that requires more attributes (SNAP11), and a session race for a new
+visitor on product pages with Stripe (a REST or Magewire reply without a session replaces the one holding the cart; the
+checkout helpers now get a session first). The CI workflows have not run on GitHub yet.
 
 ## Open
 - Performance with the module on and off: measured twice (TESTING.md, ROB4: all pages within the noise of a developer-mode test store, including the logged-in checkout and the admin order create page, same number of requests of the shop itself, time to first byte at most 100 ms more); production mode measured once (checkout about 140 ms more with the module, same number of requests); a cold cache is not measured. These figures date from before the checkout query reduction (see

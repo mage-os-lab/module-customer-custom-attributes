@@ -38,7 +38,7 @@ and keep every answer on the order. Open source, for Magento Open Source and Mag
 
 </details>
 
-**Guide:** [Customer Custom Attributes guide (PDF)](https://github.com/yuriy-boyko/mageos-module-customer-custom-attributes/releases/latest/download/customer-custom-attributes-guide.pdf)
+**Guide:** [Customer Custom Attributes guide (PDF)](../../releases/latest/download/customer-custom-attributes-guide.pdf)
 
 <!-- showcase:end -->
 
@@ -232,7 +232,8 @@ Luma (Magento/luma, Magento/blank and themes based on them) shows the same field
 
 ## Requirements
 
-Magento Open Source 2.4.9 (or Mage-OS), PHP 8.3, 8.4 or 8.5. Hyvä Theme and Hyvä Checkout are the target storefront: Hyvä Checkout
+Magento Open Source 2.4.9 (or Mage-OS), PHP 8.3, 8.4 or 8.5. The module is not tested on older Magento versions.
+Hyvä Theme and Hyvä Checkout are the target storefront: Hyvä Checkout
 1.3.15 or newer (tested on 1.3.15 and 3.0.2).
 
 For Hyvä Checkout (live hiding by dependency rules and customer group, radio/checkbox display) also install
@@ -258,6 +259,10 @@ dev/check.sh   # PHP lint, XML, JSON, PHPUnit (Magento-free tests in Test/Unit)
 `phpstan.neon.dist` configures PHPStan (run it inside a Magento install, see the file header).
 PHPUnit is installed outside the module (`CCA_DEV_VENDOR`, default `/tmp/mageos-cca-dev-vendor`), never inside it.
 Set `PHP_OPTS` to pass extra flags to the PHP syntax check.
+
+## Security
+
+Please report vulnerabilities privately, as described in [SECURITY.md](SECURITY.md).
 
 ## Credits and licence
 
