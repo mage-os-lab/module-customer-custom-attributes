@@ -21,6 +21,10 @@ export function setLumaSavedAddress(email: string, values: Record<string, string
 
 /** Adds the test product to the cart of the page's session and opens the Luma checkout (shipping step). */
 export async function openLumaCheckout(page: Page, guest = true): Promise<void> {
+    // A new visitor has no session yet, and Stripe's express checkout calls the REST API from the product page without one: each
+    // of these requests opens a session of its own, and one answered after the add to cart replaces the session that holds the cart.
+    // Get the session first (the page shares its cookies with page.request).
+    await page.request.get(`${LUMA}/customer/section/load/?sections=cart`);
     await page.goto(`${LUMA}${PRODUCT}`);
     // the add to cart request must be answered before the checkout is opened (a cart that is still empty redirects to the cart page)
     const [added] = await Promise.all([

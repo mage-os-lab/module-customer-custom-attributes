@@ -243,6 +243,9 @@ function switchVariant(variant: string): void {
 export async function openCheckoutAsGuest(page: Page, productUrl?: string): Promise<void> {
     // an absolute product URL (the Italy store) puts the checkout on the same host
     const origin = productUrl && /^https?:/.test(productUrl) ? new URL(productUrl).origin : '';
+    // Get the session before the product page: Stripe calls the server from that page, and for a visitor without a session one of
+    // those replies can replace the session that holds the cart (see openLumaCheckout in luma.ts).
+    await page.request.get(`${origin}/customer/section/load/?sections=cart`);
     await page.goto(productUrl || process.env.E2E_PRODUCT_URL || '/strive-shoulder-pack.html');
     // wait for the add-to-cart request itself: leaving the page earlier would leave the cart empty
     await Promise.all([

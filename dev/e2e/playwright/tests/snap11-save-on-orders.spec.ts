@@ -45,7 +45,8 @@ test('SNAP11: a logged-in order has a row for the attribute that is on and none 
     createAttributes('customer', [KEPT], ACCOUNT_FORMS);
     benchCommand('E2E_FIXTURE_CMD', ['create-attributes', 'customer', `--forms=${ACCOUNT_FORMS.join(',')}`, '--snapshot=0', INTERNAL]);
     dropQuotes(customerEmail());
-    setAccountValues(customerEmail(), { [KEPT]: 'kept value', [INTERNAL]: 'internal value' });
+    // e2e_c_sel empty: "Silver", left on the shared customer by another spec, would require two more attributes in the checkout
+    setAccountValues(customerEmail(), { e2e_c_sel: '', [KEPT]: 'kept value', [INTERNAL]: 'internal value' });
 
     await openCheckoutAsGuest(page);
     await fillCheckout(page, magewire);

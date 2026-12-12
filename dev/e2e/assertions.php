@@ -69,7 +69,7 @@ if ($command === 'resolve' || $command === 'browser-script') {
         foreach ($cases as &$case) {
             $restrictions = array_map(static fn ($ids) => array_map('intval', (array) $ids), (array) $case['restrictions']);
             $case['php'] = $resolver->resolve(array_keys($case['fields']), $case['values'], $case['rules'], $restrictions, (int) $case['groupId']);
-            $case['browserRestrictions'] = (object) \MageOS\CustomerCustomAttributes\Service\VisibilityResolver::restrictionsForGroup($restrictions, (int) $case['groupId']);
+            $case['browserRestrictions'] = (object) $resolver->restrictionsForGroup($restrictions, (int) $case['groupId']);
         }
         unset($case);
         echo json_encode($cases, JSON_UNESCAPED_UNICODE) . "\n";
@@ -83,7 +83,7 @@ if ($command === 'resolve' || $command === 'browser-script') {
     $template = (string) file_get_contents($module . '/view/frontend/templates/' . $file);
     // the script is either written between <script> tags or, since the Luma support, buffered (ob_start ... ob_get_clean) and printed by
     // the theme's own way (Hyvä's script tag with its CSP helper, core's secure renderer)
-    if (preg_match('#ob_start\(\);\s*\?>(.*?)<\?php\s*\$script = \(string\) ob_get_clean#s', $template, $match) !== 1
+    if (preg_match('#ob_start\(\);(?:\s*//[^\n]*)?\s*\?>(.*?)<\?php\s*\$script = \(string\) ob_get_clean#s', $template, $match) !== 1
         && preg_match('#<script>(.*)</script>#s', $template, $match) !== 1) {
         fwrite(STDERR, "no script in $file\n");
         exit(1);
