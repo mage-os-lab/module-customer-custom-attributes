@@ -51,7 +51,8 @@ full run and without `--variants`; after the fixes each failing spec passed on a
 changes were not all repeated. Failures found were in the test tooling: a static call and a template pattern in
 `assertions.php`, a shared customer left on an option that requires more attributes (SNAP11), and a session race for a new
 visitor on product pages with Stripe (a REST or Magewire reply without a session replaces the one holding the cart; the
-checkout helpers now get a session first). The CI workflows have not run on GitHub yet.
+checkout helpers now get a session first). The CI job for integration tests is switched off in `.github/check-extension.json`: the module has no `Test/Integration`
+yet. Switch it on again when there is one.
 
 ## Open
 - Performance with the module on and off: measured twice (TESTING.md, ROB4: all pages within the noise of a developer-mode test store, including the logged-in checkout and the admin order create page, same number of requests of the shop itself, time to first byte at most 100 ms more); production mode measured once (checkout about 140 ms more with the module, same number of requests); a cold cache is not measured. These figures date from before the checkout query reduction (see
