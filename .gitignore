@@ -3,6 +3,10 @@
 /dev/composer.lock
 /.phpunit.cache/
 
+# Left behind by a standalone `composer install` (CI); never keep them in a folder a store loads
+/vendor/
+/composer.lock
+
 # IDE / OS
 .idea/
 .vscode/

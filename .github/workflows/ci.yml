@@ -1,8 +1,14 @@
 name: CI
 
+# What check-extension does not cover: the Magento-free checks on every supported PHP version (dev/check.sh) and the
+# adapter tests in Test/Magento, which need Magento's classes.
 on:
   push:
+    branches: [main]
   pull_request:
+
+permissions:
+  contents: read
 
 jobs:
   unit:
@@ -13,22 +19,22 @@ jobs:
       matrix:
         php: ['8.3', '8.4', '8.5']
     steps:
-      - uses: actions/checkout@v4
-      - uses: shivammathur/setup-php@v2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
         with:
           php-version: ${{ matrix.php }}
           tools: composer
       - name: PHP syntax, XML, JSON and PHPUnit
         run: dev/check.sh
 
-  magento:
-    name: Compile and static analysis (Mage-OS, PHP 8.4)
+  adapter:
+    name: Adapter tests (Mage-OS, PHP 8.4)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           path: module
-      - uses: shivammathur/setup-php@v2
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
         with:
           php-version: '8.4'
           tools: composer
@@ -45,14 +51,11 @@ jobs:
           composer require --no-interaction --no-update mage-os/module-customer-custom-attributes:@dev
           composer install --no-interaction --no-progress
       - name: Enable all modules and compile
+        # compiling also generates the factories the tested classes use
         run: |
           cd magento
           bin/magento module:enable --all
           bin/magento setup:di:compile
-      - name: PHPStan
-        run: |
-          cd magento
-          vendor/bin/phpstan analyse -c vendor/mage-os/module-customer-custom-attributes/phpstan.neon.dist --no-progress --memory-limit=4G
       - name: Adapter tests (plugins and observers, with Magento's classes)
         run: |
           cd magento
