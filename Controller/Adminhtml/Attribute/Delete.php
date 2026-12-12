@@ -35,7 +35,7 @@ class Delete extends Attribute implements HttpPostActionInterface
             $attribute->delete();
             $this->messageManager->addSuccessMessage(__('You deleted the attribute.'));
         } catch (\Exception $e) {
-            $this->messageManager->addExceptionMessage($e, __('We can\'t delete the attribute right now.'));
+            $this->messageManager->addExceptionMessage($e, (string) __('We can\'t delete the attribute right now.'));
             return $redirect->setPath('*/*/edit', $params + ['attribute_id' => $attribute->getId()]);
         }
         return $redirect->setPath('*/*/', $params);

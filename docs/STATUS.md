@@ -54,6 +54,9 @@ visitor on product pages with Stripe (a REST or Magewire reply without a session
 checkout helpers now get a session first). The CI job for integration tests is switched off in `.github/check-extension.json`: the module has no `Test/Integration`
 yet. Switch it on again when there is one.
 
+After the `(string)` casts in the admin controllers and the attribute edit block, the admin and ACL browser specs were run again
+(48 browser tests, 75 API checks and 21 database checks, no failures).
+
 ## Open
 - Performance with the module on and off: measured twice (TESTING.md, ROB4: all pages within the noise of a developer-mode test store, including the logged-in checkout and the admin order create page, same number of requests of the shop itself, time to first byte at most 100 ms more); production mode measured once (checkout about 140 ms more with the module, same number of requests); a cold cache is not measured. These figures date from before the checkout query reduction (see
   CHANGELOG). After it, a guest checkout page runs 10 module queries instead of 38 (122 instead of 150 in total). The timings were

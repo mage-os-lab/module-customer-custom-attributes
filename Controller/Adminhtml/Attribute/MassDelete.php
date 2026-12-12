@@ -38,7 +38,7 @@ class MassDelete extends Attribute implements HttpPostActionInterface
                 $deleted++;
             } catch (\Exception $e) {
                 $skipped++;
-                $this->messageManager->addExceptionMessage($e, __('We can\'t delete the attribute "%1".', $attribute->getAttributeCode()));
+                $this->messageManager->addExceptionMessage($e, (string) __('We can\'t delete the attribute "%1".', $attribute->getAttributeCode()));
             }
         }
 

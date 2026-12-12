@@ -48,7 +48,7 @@ class Edit extends Container
         $this->_controller = 'adminhtml_attribute';
         parent::_construct();
 
-        $this->buttonList->update('save', 'label', __('Save Attribute'));
+        $this->buttonList->update('save', 'label', (string) __('Save Attribute'));
         $this->buttonList->update('save', 'class', 'save primary');
         $this->buttonList->update(
             'save',
@@ -65,7 +65,7 @@ class Edit extends Container
         if (!$attribute || !$attribute->getId()) {
             $this->buttonList->remove('delete');
         } else {
-            $this->buttonList->update('delete', 'label', __('Delete Attribute'));
+            $this->buttonList->update('delete', 'label', (string) __('Delete Attribute'));
         }
     }
 
@@ -78,9 +78,9 @@ class Edit extends Container
         if ($attribute && $attribute->getId()) {
             $label = $attribute->getFrontendLabel();
             $label = is_array($label) ? (string) reset($label) : (string) $label;
-            return __('Edit %1 "%2"', $this->entityContext->getLabel(), $this->_escaper->escapeHtml($label));
+            return (string) __('Edit %1 "%2"', $this->entityContext->getLabel(), $this->_escaper->escapeHtml($label));
         }
-        return __('New %1', $this->entityContext->getLabel());
+        return (string) __('New %1', $this->entityContext->getLabel());
     }
 
     /**

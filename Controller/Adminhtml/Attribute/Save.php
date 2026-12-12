@@ -133,7 +133,7 @@ class Save extends Attribute implements HttpPostActionInterface
         } catch (LocalizedException $e) {
             $this->messageManager->addErrorMessage($e->getMessage());
         } catch (\Exception $e) {
-            $this->messageManager->addExceptionMessage($e, __('We can\'t save the attribute right now.'));
+            $this->messageManager->addExceptionMessage($e, (string) __('We can\'t save the attribute right now.'));
         }
         $this->_getSession()->setAttributeData($post);
         return $redirect->setPath($formPath, $formParams);

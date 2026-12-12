@@ -136,7 +136,7 @@ abstract class Attribute extends Action
         $page->setActiveMenu($this->entityContext->getMenuId());
         $page->getConfig()->getTitle()->prepend($this->entityContext->getPluralLabel());
         $page->getConfig()->getTitle()->prepend($title);
-        $page->addBreadcrumb(__('Stores'), __('Stores'));
+        $page->addBreadcrumb((string) __('Stores'), (string) __('Stores'));
         $page->addBreadcrumb($this->entityContext->getPluralLabel(), $this->entityContext->getPluralLabel());
         return $page;
     }

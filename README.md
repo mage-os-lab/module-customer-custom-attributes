@@ -269,3 +269,6 @@ Please report vulnerabilities privately, as described in [SECURITY.md](SECURITY.
 Written by Yuriy Boyko, <info@yuriy-boyko.com>.
 
 Licensed under the Open Software License 3.0 (see [LICENSE.txt](LICENSE.txt)).
+
+The three checkout templates in `view/frontend/web/template/checkout/` are copies of `magento/module-checkout` templates
+(Adobe, OSL-3.0 and AFL-3.0) with one change each; they keep Adobe's copyright notice.

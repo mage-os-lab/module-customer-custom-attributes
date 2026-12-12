@@ -83,7 +83,7 @@ class Save extends Relation implements HttpPostActionInterface
                 $this->messageManager->addWarningMessage($warning);
             }
         } catch (\Exception $e) {
-            $this->messageManager->addExceptionMessage($e, __('We can\'t save the relation right now.'));
+            $this->messageManager->addExceptionMessage($e, (string) __('We can\'t save the relation right now.'));
             return $redirect->setPath('*/*/edit', $id ? ['relation_id' => $id] : []);
         }
         return $request->getParam('back')

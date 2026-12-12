@@ -41,7 +41,7 @@ class MassStatus extends Attribute implements HttpPostActionInterface
                 $changed++;
             } catch (\Exception $e) {
                 $skipped++;
-                $this->messageManager->addExceptionMessage($e, __('We can\'t update the attribute "%1".', $attribute->getAttributeCode()));
+                $this->messageManager->addExceptionMessage($e, (string) __('We can\'t update the attribute "%1".', $attribute->getAttributeCode()));
             }
         }
 

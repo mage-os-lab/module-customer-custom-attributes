@@ -40,10 +40,10 @@ abstract class Relation extends Action
     protected function preparePage(Page $page, string $title): Page
     {
         $page->setActiveMenu('MageOS_CustomerCustomAttributes::relations');
-        $page->getConfig()->getTitle()->prepend(__('Attribute Relations'));
+        $page->getConfig()->getTitle()->prepend((string) __('Attribute Relations'));
         $page->getConfig()->getTitle()->prepend($title);
-        $page->addBreadcrumb(__('Stores'), __('Stores'));
-        $page->addBreadcrumb(__('Attribute Relations'), __('Attribute Relations'));
+        $page->addBreadcrumb((string) __('Stores'), (string) __('Stores'));
+        $page->addBreadcrumb((string) __('Attribute Relations'), (string) __('Attribute Relations'));
         return $page;
     }
 }
