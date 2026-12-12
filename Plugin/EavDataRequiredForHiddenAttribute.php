@@ -25,18 +25,32 @@ class EavDataRequiredForHiddenAttribute
 {
     private const ENTITY_TYPES = ['customer' => EntityDefinitions::CUSTOMER, 'customer_address' => EntityDefinitions::ADDRESS];
 
+    /**
+     * EavDataRequiredForHiddenAttribute constructor.
+     *
+     * @param AddressAttributeProvider $addressAttributes
+     * @param CustomerAttributeProvider $customerAttributes
+     * @param VisibilityService $visibility
+     * @param ValueNormalizer $normalizer
+     * @param RequiredFlag $requiredFlag
+     */
     public function __construct(
         private readonly AddressAttributeProvider $addressAttributes,
         private readonly CustomerAttributeProvider $customerAttributes,
         private readonly VisibilityService $visibility,
-        private readonly ValueNormalizer $normalizer
+        private readonly ValueNormalizer $normalizer,
+        private readonly RequiredFlag $requiredFlag
     ) {
     }
 
     /**
-     * @param string|array|bool|null $value false when the attribute was not submitted at all (a hidden field is disabled in the
+     * Do not require a value for a hidden attribute.
+     *
+     * @param AbstractData $subject
+     * @param callable $proceed
+     * @param string|array<mixed>|bool|null $value false when the attribute was not submitted at all (a hidden field is disabled in the
      *                                      browser, so the form does not send it)
-     * @return bool|array|string[]
+     * @return bool|array<mixed>
      */
     public function aroundValidateValue(AbstractData $subject, callable $proceed, $value)
     {
@@ -53,33 +67,39 @@ class EavDataRequiredForHiddenAttribute
             return $proceed($value);
         }
 
-        $saved = RequiredFlag::relax($attribute);
+        $saved = $this->requiredFlag->relax($attribute);
         try {
             return $proceed($value);
         } finally {
-            RequiredFlag::restore($attribute, $saved);
+            $this->requiredFlag->restore($attribute, $saved);
         }
     }
 
     /**
-     * @param array<string, \Magento\Eav\Model\Entity\Attribute\AbstractAttribute> $attributes the user-defined attributes of the entity
+     * Whether the attribute is visible for the submitted values.
+     *
+     * @param AbstractData $subject
+     * @param string $entityKey
+     * @param array<string,\Magento\Eav\Model\Entity\Attribute\AbstractAttribute> $attributes the user-defined attributes of the entity
+     * @param string $code
+     * @return bool
      */
     private function isVisible(AbstractData $subject, string $entityKey, array $attributes, string $code): bool
     {
         $data = (array) $subject->getExtractedData();
         $entity = $subject->getEntity();
         $groupId = null;
-        if (is_object($entity) && method_exists($entity, 'getData')) {
-            $data += (array) $entity->getData();
-            try {
-                // a customer has its own group; an address belongs to a customer
-                $customer = $entityKey === EntityDefinitions::CUSTOMER
-                    ? $entity
-                    : (method_exists($entity, 'getCustomer') ? $entity->getCustomer() : null);
-                $groupId = $customer && method_exists($customer, 'getGroupId') && $customer->getGroupId() !== null ? (int) $customer->getGroupId() : null;
-            } catch (\Throwable) {
-                $groupId = null;
-            }
+        // getEntity() throws without an entity, so there is always a model here
+        $data += (array) $entity->getData();
+        try {
+            // a customer has its own group; an address belongs to a customer
+            $customer = $entityKey === EntityDefinitions::CUSTOMER
+                ? $entity
+                : (method_exists($entity, 'getCustomer') ? $entity->getCustomer() : null);
+            $group = is_object($customer) && method_exists($customer, 'getGroupId') ? $customer->getGroupId() : null;
+            $groupId = $group !== null ? (int) $group : null;
+        } catch (\Throwable) {
+            $groupId = null;
         }
 
         $values = [];

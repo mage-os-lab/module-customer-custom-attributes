@@ -8,10 +8,12 @@ declare(strict_types=1);
 namespace MageOS\CustomerCustomAttributes\Test\Unit\Service;
 
 use MageOS\CustomerCustomAttributes\Service\WebsiteScopeNormalizer;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 class WebsiteScopeNormalizerTest extends TestCase
 {
+    /** @var WebsiteScopeNormalizer */
     private WebsiteScopeNormalizer $normalizer;
 
     protected function setUp(): void
@@ -46,9 +48,7 @@ class WebsiteScopeNormalizerTest extends TestCase
         self::assertSame([], $this->normalizer->normalize([9 => ['is_visible' => '1']], 'text', [1, 2])['rows']);
     }
 
-    /**
-     * @dataProvider defaultProvider
-     */
+    #[DataProvider('defaultProvider')]
     public function testDefaultValue(string $inputType, string $posted, ?string $expected, bool $expectError): void
     {
         $result = $this->normalizer->normalize([1 => ['default_value' => $posted]], $inputType, [1]);
@@ -71,5 +71,11 @@ class WebsiteScopeNormalizerTest extends TestCase
             'date has no default here' => ['date', '2027-01-01', null, false],
             'too long' => ['text', str_repeat('a', 1001), null, true],
         ];
+    }
+
+    public function testTheValuesAreKeptOutOfTheMessage(): void
+    {
+        $result = $this->normalizer->normalize([2 => ['is_required' => 'x']], 'text', [2]);
+        self::assertSame([['message' => '"Required" of website %1 must be Use Default, Yes or No.', 'args' => [2]]], $result['errors']);
     }
 }

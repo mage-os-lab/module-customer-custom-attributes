@@ -51,9 +51,7 @@ class OrderEmailTemplateTest extends TestCase
         try {
             (new OrderEmailTemplate(new EmailTemplateInserter()))->aroundGetProcessedTemplate(
                 $template,
-                static function (): string {
-                    throw new \LogicException('template error');
-                },
+                $this->failing(new \LogicException('template error')),
                 ['mageos_additional_information_html' => '<tr>section</tr>', 'mageos_additional_information_insert' => '1']
             );
             self::fail('the error passes through');
@@ -113,5 +111,12 @@ class OrderEmailTemplateTest extends TestCase
             );
             self::assertSame(self::TEXT, $seen);
         }
+    }
+
+    private function failing(\Throwable $error): \Closure
+    {
+        return static function () use ($error): never {
+            throw $error;
+        };
     }
 }

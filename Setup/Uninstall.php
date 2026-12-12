@@ -31,6 +31,12 @@ class Uninstall implements UninstallInterface
         'mageos_cca_order_address_value',
     ];
 
+    /**
+     * Drop the module tables and form assignments.
+     *
+     * @param SchemaSetupInterface $setup
+     * @param ModuleContextInterface $context
+     */
     public function uninstall(SchemaSetupInterface $setup, ModuleContextInterface $context): void
     {
         $setup->startSetup();

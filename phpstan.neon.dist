@@ -3,10 +3,10 @@
 #   vendor/bin/phpstan analyse -c vendor/mage-os/module-customer-custom-attributes/phpstan.neon.dist
 #   (or, with the module symlinked from a folder: -c packages/mageos-module-customer-custom-attributes/phpstan.neon.dist)
 #
-# Level 5. The ignored messages are Magento's own typing habits (Phrase passed where core documents string, magic getters on
+# Level 8. The ignored messages are Magento's own typing habits (Phrase passed where core documents string, magic getters on
 # DataObject, generated factories and extension classes, result interfaces that are always the concrete page or redirect).
 parameters:
-    level: 5
+    level: 8
     paths:
         - Api
         - Block
@@ -18,6 +18,8 @@ parameters:
         - ViewModel
     reportUnmatchedIgnoredErrors: false
     ignoreErrors:
+        # Attribute, customer and address models with the module's own fields: there is no repository that loads and saves them
+        - '#Use service contracts to persist entities#'
         - '#Parameter \#\d \$\w+ of method .* expects (string|string\|null|int\|string), Magento\\Framework\\Phrase given#'
         - '#should return string but returns Magento\\Framework\\Phrase#'
         - '#Call to an undefined method Magento\\Framework\\(Controller\\ResultInterface|App\\RequestInterface|Event|DataObject)::#'

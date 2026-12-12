@@ -9,12 +9,14 @@ namespace MageOS\CustomerCustomAttributes\Controller\Adminhtml\Relation;
 
 use MageOS\CustomerCustomAttributes\Controller\Adminhtml\Relation;
 use Magento\Framework\App\Action\HttpGetActionInterface;
-use Magento\Framework\Controller\ResultFactory;
 
 class Index extends Relation implements HttpGetActionInterface
 {
+    /**
+     * Show the list of relations.
+     */
     public function execute()
     {
-        return $this->preparePage($this->resultFactory->create(ResultFactory::TYPE_PAGE), (string) __('Attribute Relations'));
+        return $this->preparePage($this->createPage(), (string) __('Attribute Relations'));
     }
 }

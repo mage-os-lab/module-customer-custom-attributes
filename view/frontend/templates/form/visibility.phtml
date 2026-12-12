@@ -21,7 +21,7 @@ if (!$hasLogic) {
 // Hyvä prints the script and registers it with its CSP helper; other themes (Luma) print it through core's secure
 // renderer, which adds the CSP nonce or hash. Either way the script stays right after the fields (it finds them as its
 // previous sibling).
-ob_start();
+ob_start(); // phpcs:ignore Magento2.Functions.DiscouragedFunction -- buffered so the renderer can add the CSP nonce
 ?>
 (function () {
     // Same rules as Service\VisibilityResolver on the server: an attribute without rules is visible; one with rules is
@@ -100,8 +100,12 @@ ob_start();
 $script = (string) ob_get_clean();
 if (isset($hyvaCsp) || !isset($secureRenderer)): ?>
 <script><?= /* @noEscape */ $script ?></script>
-<?php // $hyvaCsp exists from Hyvä theme module 1.3.11; older stores run the script without registering it
-    if (isset($hyvaCsp)) { $hyvaCsp->registerInlineScript(); } ?>
+    <?php
+    // $hyvaCsp exists from Hyvä theme module 1.3.11; older stores run the script without registering it
+    if (isset($hyvaCsp)) {
+        $hyvaCsp->registerInlineScript();
+    }
+    ?>
 <?php else: ?>
-<?= /* @noEscape */ $secureRenderer->renderTag('script', [], $script, false) ?>
+    <?= /* @noEscape */ $secureRenderer->renderTag('script', [], $script, false) ?>
 <?php endif; ?>

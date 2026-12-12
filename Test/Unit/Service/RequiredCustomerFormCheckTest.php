@@ -12,6 +12,7 @@ use PHPUnit\Framework\TestCase;
 
 class RequiredCustomerFormCheckTest extends TestCase
 {
+    /** @var RequiredCustomerFormCheck */
     private RequiredCustomerFormCheck $check;
 
     protected function setUp(): void

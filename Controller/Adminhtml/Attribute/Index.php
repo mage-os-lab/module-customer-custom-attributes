@@ -17,7 +17,6 @@ use MageOS\CustomerCustomAttributes\Service\RequiredCustomerFormCheck;
 use Magento\Backend\App\Action\Context;
 use Magento\Customer\Model\AttributeFactory;
 use Magento\Framework\App\Action\HttpGetActionInterface;
-use Magento\Framework\Controller\ResultFactory;
 use Magento\Framework\Registry;
 use Magento\Store\Model\WebsiteFactory;
 
@@ -30,6 +29,19 @@ use Magento\Store\Model\WebsiteFactory;
  */
 class Index extends Attribute implements HttpGetActionInterface
 {
+    /**
+     * Index constructor.
+     *
+     * @param Context $context
+     * @param EntityContext $entityContext
+     * @param AttributeFactory $attributeFactory
+     * @param Registry $coreRegistry
+     * @param WebsiteFactory $websiteFactory
+     * @param ReservedCodeProvider $reservedCodes
+     * @param AttributeFormStorage $formStorage
+     * @param RequiredCustomerFormCheck $requiredCheck
+     * @param AdminOnlyAccess $adminOnly
+     */
     public function __construct(
         Context $context,
         EntityContext $entityContext,
@@ -44,6 +56,9 @@ class Index extends Attribute implements HttpGetActionInterface
         parent::__construct($context, $entityContext, $attributeFactory, $coreRegistry, $websiteFactory);
     }
 
+    /**
+     * Show the attribute grid.
+     */
     public function execute()
     {
         $collection = $this->entityContext->createCollection();
@@ -61,11 +76,13 @@ class Index extends Attribute implements HttpGetActionInterface
             $this->warnRequiredCustomerAttributes($collection->getItems());
         }
 
-        $page = $this->resultFactory->create(ResultFactory::TYPE_PAGE);
+        $page = $this->createPage();
         return $this->preparePage($page, (string) $this->entityContext->getPluralLabel());
     }
 
     /**
+     * Warn about required customer attributes that customers cannot fill in.
+     *
      * @param \Magento\Framework\DataObject[] $attributes
      */
     private function warnRequiredCustomerAttributes(array $attributes): void

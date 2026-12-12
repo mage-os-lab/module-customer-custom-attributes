@@ -21,55 +21,75 @@ namespace MageOS\CustomerCustomAttributes\Api\Data;
 interface AddressAttributeValueInterface
 {
     /**
+     * Get the attribute code.
+     *
      * @return string
      */
     public function getAttributeCode();
 
     /**
+     * Get the attribute label.
+     *
      * @return string|null
      */
     public function getAttributeLabel();
 
     /**
+     * Get the input type of the attribute.
+     *
      * @return string|null
      */
     public function getInputType();
 
     /**
+     * Get the stored value.
+     *
      * @return string|null
      */
     public function getValue();
 
     /**
+     * Get the value as it is shown.
+     *
      * @return string|null
      */
     public function getValueLabel();
 
     /**
+     * Set the attribute code.
+     *
      * @param string $attributeCode
      * @return $this
      */
     public function setAttributeCode($attributeCode);
 
     /**
+     * Set the attribute label.
+     *
      * @param string|null $attributeLabel
      * @return $this
      */
     public function setAttributeLabel($attributeLabel);
 
     /**
+     * Set the input type of the attribute.
+     *
      * @param string|null $inputType
      * @return $this
      */
     public function setInputType($inputType);
 
     /**
+     * Set the stored value.
+     *
      * @param string|null $value
      * @return $this
      */
     public function setValue($value);
 
     /**
+     * Set the value as it is shown.
+     *
      * @param string|null $valueLabel
      * @return $this
      */

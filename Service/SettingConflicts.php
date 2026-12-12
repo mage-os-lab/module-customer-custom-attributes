@@ -20,6 +20,12 @@ class SettingConflicts
     public const CHECKOUT_FORM = EntityDefinitions::FORM_HYVA_CHECKOUT;
 
     /**
+     * Get the messages for settings that cannot be combined.
+     *
+     * @param bool $adminOnly
+     * @param bool $saveToAccount
+     * @param bool $showInEmail
+     * @param bool $saveOnOrder
      * @param string[] $forms the forms of the attribute
      * @return string[]
      */

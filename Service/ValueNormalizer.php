@@ -17,6 +17,12 @@ class ValueNormalizer
 {
     public const MULTI_VALUE_SEPARATOR = ',';
 
+    /**
+     * Turn a submitted value into the stored form.
+     *
+     * @param mixed $value
+     * @return string|null
+     */
     public function normalize(mixed $value): ?string
     {
         if ($value === null) {
@@ -36,10 +42,13 @@ class ValueNormalizer
     }
 
     /**
-     * Like normalize(), with the rules of an input type. A date is always stored with date and time
-     * ("YYYY-MM-DD HH:MM:SS"), the format of the EAV datetime backend: a plain date from a form gets "00:00:00", and a
-     * value that went through the customer address keeps its time. The same value is then used on the quote, the order
-     * and the address book.
+     * Like normalize(), with the rules of an input type.
+     *
+     * A date is always stored with date and time ("YYYY-MM-DD HH:MM:SS"), the format of the EAV datetime backend: a plain date from a form gets "00:00:00", and a value that went through the customer address keeps its time. The same value is then used on the quote, the order and the address book.
+     *
+     * @param string $inputType
+     * @param mixed $value
+     * @return string|null
      */
     public function normalizeForInput(string $inputType, mixed $value): ?string
     {
@@ -57,9 +66,11 @@ class ValueNormalizer
     }
 
     /**
-     * The chosen options of a multiple select as a list: an array stays a list of strings, a stored "1,2" is split, nothing gives an
-     * empty list. A group of checkboxes needs an array as its starting value, or the browser sends a single true instead of the options.
+     * The chosen options of a multiple select as a list: an array stays a list of strings, a stored "1,2" is split, nothing gives an empty list.
      *
+     * A group of checkboxes needs an array as its starting value, or the browser sends a single true instead of the options.
+     *
+     * @param mixed $value
      * @return string[]
      */
     public function toList(mixed $value): array
@@ -68,6 +79,12 @@ class ValueNormalizer
         return $normalized === null ? [] : explode(self::MULTI_VALUE_SEPARATOR, $normalized);
     }
 
+    /**
+     * Convert a scalar to its stored string.
+     *
+     * @param mixed $value
+     * @return string|null
+     */
     private function scalarToString(mixed $value): ?string
     {
         if (is_bool($value)) {

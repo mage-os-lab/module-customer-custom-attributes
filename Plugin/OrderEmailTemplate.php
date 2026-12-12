@@ -18,12 +18,22 @@ use Magento\Email\Model\Template;
  */
 class OrderEmailTemplate
 {
+    /**
+     * OrderEmailTemplate constructor.
+     *
+     * @param EmailTemplateInserter $inserter
+     */
     public function __construct(private readonly EmailTemplateInserter $inserter)
     {
     }
 
     /**
-     * @param array<string, mixed> $variables
+     * Put the attribute section into an order email whose template lacks it.
+     *
+     * @param Template $subject
+     * @param callable $proceed
+     * @param array<string,mixed> $variables
+     * @return string
      */
     public function aroundGetProcessedTemplate(Template $subject, callable $proceed, array $variables = []): string
     {

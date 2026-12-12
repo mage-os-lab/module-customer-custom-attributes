@@ -28,6 +28,14 @@ use Magento\Quote\Model\Quote\Address;
  */
 class ValidateQuoteAddresses implements ObserverInterface
 {
+    /**
+     * ValidateQuoteAddresses constructor.
+     *
+     * @param QuoteAddressValueReader $valueReader
+     * @param AddressValueValidator $validator
+     * @param VisibilityService $visibility
+     * @param State $appState
+     */
     public function __construct(
         private readonly QuoteAddressValueReader $valueReader,
         private readonly AddressValueValidator $validator,
@@ -36,6 +44,11 @@ class ValidateQuoteAddresses implements ObserverInterface
     ) {
     }
 
+    /**
+     * Validate the custom address values before the order is placed.
+     *
+     * @param Observer $observer
+     */
     public function execute(Observer $observer): void
     {
         $quote = $observer->getEvent()->getQuote();
@@ -88,6 +101,9 @@ class ValidateQuoteAddresses implements ObserverInterface
 
     /**
      * The order's addresses are converted before this event fires; the values they carry are taken out as well.
+     *
+     * @param mixed $orderAddress
+     * @param string $code
      */
     private function removeFromOrderAddress(mixed $orderAddress, string $code): void
     {
@@ -101,6 +117,11 @@ class ValidateQuoteAddresses implements ObserverInterface
         }
     }
 
+    /**
+     * Whether the current area is the admin.
+     *
+     * @return bool
+     */
     private function isAdmin(): bool
     {
         try {

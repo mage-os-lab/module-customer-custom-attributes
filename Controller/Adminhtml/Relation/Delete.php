@@ -14,11 +14,20 @@ use Magento\Framework\App\Action\HttpPostActionInterface;
 
 class Delete extends Relation implements HttpPostActionInterface
 {
+    /**
+     * Delete constructor.
+     *
+     * @param Context $context
+     * @param RelationStorage $storage
+     */
     public function __construct(Context $context, private readonly RelationStorage $storage)
     {
         parent::__construct($context);
     }
 
+    /**
+     * Delete one relation.
+     */
     public function execute()
     {
         $id = (int) $this->getRequest()->getParam('relation_id');

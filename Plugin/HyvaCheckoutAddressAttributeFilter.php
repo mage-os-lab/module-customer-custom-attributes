@@ -24,6 +24,12 @@ class HyvaCheckoutAddressAttributeFilter implements ResetAfterRequestInterface
     /** @var string[]|null */
     private ?array $checkoutCodes = null;
 
+    /**
+     * HyvaCheckoutAddressAttributeFilter constructor.
+     *
+     * @param AddressAttributeProvider $attributeProvider
+     * @param AttributeMetadataDataProvider $metadataDataProvider
+     */
     public function __construct(
         private readonly AddressAttributeProvider $attributeProvider,
         private readonly AttributeMetadataDataProvider $metadataDataProvider
@@ -31,6 +37,8 @@ class HyvaCheckoutAddressAttributeFilter implements ResetAfterRequestInterface
     }
 
     /**
+     * Limit the Hyvä Checkout address form to the chosen attributes.
+     *
      * @param object $subject Hyva\Checkout\Model\Form\AddressAttributeFormFilter
      * @param string[] $result attribute codes allowed in the checkout address forms
      * @return string[]
@@ -50,6 +58,8 @@ class HyvaCheckoutAddressAttributeFilter implements ResetAfterRequestInterface
     }
 
     /**
+     * Get the attributes chosen for the checkout.
+     *
      * @param string[] $userDefined
      * @return string[]
      */
@@ -72,6 +82,9 @@ class HyvaCheckoutAddressAttributeFilter implements ResetAfterRequestInterface
         return $this->checkoutCodes;
     }
 
+    /**
+     * Forget what was cached during the request.
+     */
     public function _resetState(): void
     {
         $this->checkoutCodes = null;

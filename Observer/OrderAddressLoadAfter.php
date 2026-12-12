@@ -21,10 +21,20 @@ class OrderAddressLoadAfter implements ObserverInterface
 {
     public const DATA_KEY = 'mageos_cca_attributes';
 
+    /**
+     * OrderAddressLoadAfter constructor.
+     *
+     * @param OrderAddressValueStorage $storage
+     */
     public function __construct(private readonly OrderAddressValueStorage $storage)
     {
     }
 
+    /**
+     * Attach the stored values to loaded order addresses.
+     *
+     * @param Observer $observer
+     */
     public function execute(Observer $observer): void
     {
         $event = $observer->getEvent();

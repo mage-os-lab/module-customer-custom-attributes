@@ -13,6 +13,7 @@ use PHPUnit\Framework\TestCase;
 
 class SnapshotRowBuilderTest extends TestCase
 {
+    /** @var SnapshotRowBuilder */
     private SnapshotRowBuilder $builder;
 
     protected function setUp(): void

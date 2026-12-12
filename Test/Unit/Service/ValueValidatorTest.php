@@ -8,10 +8,12 @@ declare(strict_types=1);
 namespace MageOS\CustomerCustomAttributes\Test\Unit\Service;
 
 use MageOS\CustomerCustomAttributes\Service\ValueValidator;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 class ValueValidatorTest extends TestCase
 {
+    /** @var ValueValidator */
     private ValueValidator $validator;
 
     protected function setUp(): void
@@ -55,9 +57,7 @@ class ValueValidatorTest extends TestCase
         self::assertSame([], $this->validator->validate('L', 'text', false, $rules, 'abcdef'));
     }
 
-    /**
-     * @dataProvider inputValidationProvider
-     */
+    #[DataProvider('inputValidationProvider')]
     public function testInputValidation(string $rule, string $value, ?string $expectedMessage): void
     {
         $errors = $this->validator->validate('L', 'text', false, ['input_validation' => $rule], $value);

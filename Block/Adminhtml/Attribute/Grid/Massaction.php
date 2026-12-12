@@ -16,6 +16,9 @@ use Magento\Backend\Block\Widget\Grid\Massaction\Extended;
  */
 class Massaction extends Extended
 {
+    /**
+     * Get the ids that "Select All" selects.
+     */
     public function getGridIdsJson()
     {
         if (!$this->getUseSelectAll()) {

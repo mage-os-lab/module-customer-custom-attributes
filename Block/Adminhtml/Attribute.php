@@ -16,6 +16,13 @@ use Magento\Backend\Block\Widget\Grid\Container;
  */
 class Attribute extends Container
 {
+    /**
+     * Attribute constructor.
+     *
+     * @param Context $context
+     * @param EntityContext $entityContext
+     * @param array<string,mixed> $data
+     */
     public function __construct(
         Context $context,
         private readonly EntityContext $entityContext,
@@ -24,6 +31,9 @@ class Attribute extends Container
         parent::__construct($context, $data);
     }
 
+    /**
+     * Set up the header and the "Add New" button of the attribute grid page.
+     */
     protected function _construct()
     {
         $this->_blockGroup = 'MageOS_CustomerCustomAttributes';

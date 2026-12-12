@@ -18,7 +18,7 @@ class AccountSaveDeciderTest extends TestCase
 
     private function decide(array $rules, array $typed, array $account): array
     {
-        return (new AccountSaveDecider())->valuesToSave($rules, $typed, $account, new ValidateRulesBuilder(), new AdminOnlyAccess());
+        return (new AccountSaveDecider())->valuesToSave($rules, $typed, $account, new ValidateRulesBuilder(new \MageOS\CustomerCustomAttributes\Service\EmailTypes(), new \MageOS\CustomerCustomAttributes\Service\CheckoutPositions()), new AdminOnlyAccess());
     }
 
     public function testATypedValueThatDiffersIsWritten(): void

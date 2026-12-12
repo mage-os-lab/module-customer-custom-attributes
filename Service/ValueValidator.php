@@ -38,7 +38,12 @@ class ValueValidator
     ];
 
     /**
-     * @param array<string, mixed> $rules the attribute's validate rules
+     * Get the errors of a value.
+     *
+     * @param string $label
+     * @param string $inputType
+     * @param bool $required
+     * @param array<string,mixed> $rules the attribute's validate rules
      * @param string|null $value normalised value (multiselect: comma separated), null or '' when empty
      * @param string[] $optionIds allowed option values of a select or multiselect
      * @return list<array{message: string, args: list<string>}>
@@ -66,7 +71,12 @@ class ValueValidator
     }
 
     /**
-     * @param array<string, mixed> $rules
+     * Check the text rules of a value.
+     *
+     * @param string $label
+     * @param string $inputType
+     * @param array<string,mixed> $rules
+     * @param string $value
      * @return list<array{message: string, args: list<string>}>
      */
     private function validateText(string $label, string $inputType, array $rules, string $value): array
@@ -98,7 +108,11 @@ class ValueValidator
     }
 
     /**
-     * @param array<string, mixed> $rules
+     * Check the format and range of a date.
+     *
+     * @param string $label
+     * @param array<string,mixed> $rules
+     * @param string $value
      * @return list<array{message: string, args: list<string>}>
      */
     private function validateDate(string $label, array $rules, string $value): array
@@ -123,6 +137,10 @@ class ValueValidator
     }
 
     /**
+     * Check that every selected value is an option.
+     *
+     * @param string $label
+     * @param string $value
      * @param string[] $optionIds
      * @return list<array{message: string, args: list<string>}>
      */
@@ -137,6 +155,10 @@ class ValueValidator
     }
 
     /**
+     * Build an error with its arguments.
+     *
+     * @param string $message
+     * @param string $args
      * @return array{message: string, args: list<string>}
      */
     private function error(string $message, string ...$args): array

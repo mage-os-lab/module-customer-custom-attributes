@@ -50,12 +50,13 @@ class QuoteAddressCustomerAddressConversionTest extends TestCase
     public function testAnAddressBuiltFromFlatDataKeepsItsValues(): void
     {
         // Hyvä Checkout builds the data object from the model's flat data: the values are plain keys
-        $address = new class implements AddressInterfaceWithArray {
+        $address = new class implements AddressWithArrayInterface {
             public function getCustomAttribute($code)
             {
                 return null;
             }
 
+            // phpcs:ignore PHPCompatibility.FunctionNameRestrictions.ReservedFunctionNames -- Magento's own method name
             public function __toArray(): array
             {
                 return ['e2e_text' => 'flat value', 'e2e_multi' => ['4', '7'], 'street' => ['1 Street']];
@@ -76,18 +77,11 @@ class QuoteAddressCustomerAddressConversionTest extends TestCase
     /**
      * A customer address stub that answers getCustomAttribute() and __toArray() like the data object Hyvä Checkout builds.
      */
-    private function wrap(AddressInterfaceWithArray $source): AddressInterface
+    private function wrap(AddressWithArrayInterface $source): AddressInterface
     {
         $address = $this->createStub(\Magento\Customer\Model\Data\Address::class);
         $address->method('getCustomAttribute')->willReturnCallback(static fn (string $code) => $source->getCustomAttribute($code));
         $address->method('__toArray')->willReturnCallback(static fn (): array => $source->__toArray());
         return $address;
     }
-}
-
-interface AddressInterfaceWithArray
-{
-    public function getCustomAttribute($code);
-
-    public function __toArray(): array;
 }

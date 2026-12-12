@@ -44,8 +44,8 @@ class CustomerAdminOnlyValuesTest extends TestCase
     }
 
     /**
-     * @param array<string, ?string> $submitted the custom attribute values the save carries (null = not carried)
-     * @param array<string, ?string> $stored the values of the stored customer
+     * @param array<string,?string> $submitted the custom attribute values the save carries (null = not carried)
+     * @param array<string,?string> $stored the values of the stored customer
      * @return array<string, mixed> what was set on the customer, by code
      */
     private function save(?string $area, ?int $userType, string $action, string $method, array $submitted, array $stored, ?int $id = 5): array

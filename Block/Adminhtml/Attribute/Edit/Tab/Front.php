@@ -27,6 +27,22 @@ use Magento\Framework\Registry;
  */
 class Front extends Generic
 {
+    /**
+     * Front constructor.
+     *
+     * @param Context $context
+     * @param Registry $registry
+     * @param FormFactory $formFactory
+     * @param YesnoFactory $yesnoFactory
+     * @param EntityContext $entityContext
+     * @param AttributeGroupStorage $groupStorage
+     * @param GroupCollectionFactory $groupCollectionFactory
+     * @param ValidateRulesBuilder $rulesBuilder
+     * @param AdminOnlyAccess $adminOnly
+     * @param CheckoutPositions $positions
+     * @param EmailTypes $emailTypes
+     * @param array<string,mixed> $data
+     */
     public function __construct(
         Context $context,
         Registry $registry,
@@ -37,11 +53,16 @@ class Front extends Generic
         private readonly GroupCollectionFactory $groupCollectionFactory,
         private readonly ValidateRulesBuilder $rulesBuilder,
         private readonly AdminOnlyAccess $adminOnly,
+        private readonly CheckoutPositions $positions,
+        private readonly EmailTypes $emailTypes,
         array $data = []
     ) {
         parent::__construct($context, $registry, $formFactory, $data);
     }
 
+    /**
+     * Add the fields that decide where the attribute is shown.
+     */
     protected function _prepareForm()
     {
         $attribute = $this->_coreRegistry->registry(AttributeAction::REGISTRY_KEY);
@@ -109,7 +130,7 @@ class Front extends Generic
                 'note' => __('For internal values (a price level, an ERP id). A value sent by the customer is ignored: in the registration and account forms, in the API with a customer token or without a token. The field is never shown to the customer. The admin, integrations and imports can still change it. It cannot be required in the registration or account forms.'),
             ]);
             $emailValues = [];
-            foreach (EmailTypes::labels() as $code => $label) {
+            foreach ($this->emailTypes->labels() as $code => $label) {
                 $emailValues[] = ['value' => $code, 'label' => __($label)];
             }
             $posted = $attribute->getData('show_in_email');
@@ -147,14 +168,16 @@ class Front extends Generic
     }
 
     /**
-     * Position, sort order and prefill of a customer attribute in the checkout; the fields are shown by the page script
-     * only while "Hyvä Checkout" is selected in "Show in Forms".
+     * Position, sort order and prefill of a customer attribute in the checkout; the fields are shown by the page script only while "Hyvä Checkout" is selected in "Show in Forms".
+     *
+     * @param \Magento\Framework\Data\Form\Element\Fieldset $fieldset
+     * @param \Magento\Eav\Model\Entity\Attribute\AbstractAttribute $attribute
      */
     private function addCheckoutFields(\Magento\Framework\Data\Form\Element\Fieldset $fieldset, $attribute): void
     {
         $settings = $this->rulesBuilder->getCheckoutSettings((array) $attribute->getValidateRules());
         $positions = [];
-        foreach (CheckoutPositions::labels() as $code => $label) {
+        foreach ($this->positions->labels() as $code => $label) {
             $positions[] = ['value' => $code, 'label' => __($label)];
         }
         $fieldset->addField('checkout_position', 'select', [
@@ -192,8 +215,12 @@ class Front extends Generic
     }
 
     /**
-     * The core flags of the admin customer grid (Customers > All Customers). They are core's own columns of customer_eav_attribute; core
-     * invalidates the customer grid index when "Add to Customer Grid" changes.
+     * The core flags of the admin customer grid (Customers > All Customers).
+     *
+     * They are core's own columns of customer_eav_attribute; core invalidates the customer grid index when "Add to Customer Grid" changes.
+     *
+     * @param \Magento\Framework\Data\Form $form
+     * @param \Magento\Eav\Model\Entity\Attribute\AbstractAttribute $attribute
      */
     private function addGridFields(\Magento\Framework\Data\Form $form, $attribute): void
     {

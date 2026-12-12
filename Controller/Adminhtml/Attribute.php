@@ -26,6 +26,15 @@ abstract class Attribute extends Action
     public const ENTITY_PARAM = EntityContext::REQUEST_PARAM;
     public const ADMIN_RESOURCE = 'MageOS_CustomerCustomAttributes::customer_attributes';
 
+    /**
+     * Attribute constructor.
+     *
+     * @param Context $context
+     * @param EntityContext $entityContext
+     * @param AttributeFactory $attributeFactory
+     * @param Registry $coreRegistry
+     * @param WebsiteFactory $websiteFactory
+     */
     public function __construct(
         Context $context,
         protected readonly EntityContext $entityContext,
@@ -45,8 +54,11 @@ abstract class Attribute extends Action
     }
 
     /**
-     * A new, empty attribute of the current area. The (empty) website must be set: the EAV resource model reads its
-     * id when saving.
+     * A new, empty attribute of the current area.
+     *
+     * The (empty) website must be set: the EAV resource model reads its id when saving.
+     *
+     * @return CustomerAttribute
      */
     protected function createAttribute(): CustomerAttribute
     {
@@ -57,8 +69,10 @@ abstract class Attribute extends Action
     }
 
     /**
-     * True when the attribute belongs to the current area and was created in the admin (system attributes are not
-     * managed here).
+     * True when the attribute belongs to the current area and was created in the admin (system attributes are not managed here).
+     *
+     * @param CustomerAttribute $attribute
+     * @return bool
      */
     protected function isManageable(CustomerAttribute $attribute): bool
     {
@@ -80,6 +94,10 @@ abstract class Attribute extends Action
 
     /**
      * Success message for the processed attributes and a notice for the skipped ones.
+     *
+     * @param int $processed
+     * @param int $skipped
+     * @param \Magento\Framework\Phrase $success
      */
     protected function addResultMessages(int $processed, int $skipped, \Magento\Framework\Phrase $success): void
     {
@@ -94,6 +112,25 @@ abstract class Attribute extends Action
         }
     }
 
+    /**
+     * Create the admin result page.
+     *
+     * @return Page
+     */
+    protected function createPage(): Page
+    {
+        /** @var Page $page the admin area creates the backend result page */
+        $page = $this->resultFactory->create(\Magento\Framework\Controller\ResultFactory::TYPE_PAGE);
+        return $page;
+    }
+
+    /**
+     * Set the menu, title and breadcrumbs of an attribute page.
+     *
+     * @param Page $page
+     * @param string $title
+     * @return Page
+     */
     protected function preparePage(Page $page, string $title): Page
     {
         $page->setActiveMenu($this->entityContext->getMenuId());

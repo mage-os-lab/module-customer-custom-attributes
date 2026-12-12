@@ -33,6 +33,13 @@ class LumaCheckoutAddressFields
     ];
     private const VISIBILITY_COMPONENT = 'MageOS_CustomerCustomAttributes/js/checkout/visibility';
 
+    /**
+     * LumaCheckoutAddressFields constructor.
+     *
+     * @param FormAttributes $formAttributes
+     * @param LumaCheckoutFieldBuilder $fieldBuilder
+     * @param CheckoutSession $checkoutSession
+     */
     public function __construct(
         private readonly FormAttributes $formAttributes,
         private readonly LumaCheckoutFieldBuilder $fieldBuilder,
@@ -40,6 +47,13 @@ class LumaCheckoutAddressFields
     ) {
     }
 
+    /**
+     * Add the custom address fields to the Luma checkout layout.
+     *
+     * @param LayoutProcessor $subject
+     * @param array<mixed> $jsLayout
+     * @return array<mixed>
+     */
     public function afterProcess(LayoutProcessor $subject, array $jsLayout): array
     {
         $fields = $this->formAttributes->getAddressFields(EntityDefinitions::FORM_HYVA_CHECKOUT);
@@ -90,6 +104,12 @@ class LumaCheckoutAddressFields
         return $jsLayout;
     }
 
+    /**
+     * Whether a layout node is a billing address form.
+     *
+     * @param mixed $form
+     * @return bool
+     */
     private function isBillingForm(mixed $form): bool
     {
         return is_array($form)
@@ -97,6 +117,14 @@ class LumaCheckoutAddressFields
             && is_array($form['children']['form-fields']['children']);
     }
 
+    /**
+     * Add the field components at a path of the layout.
+     *
+     * @param array<mixed> $jsLayout
+     * @param array<int|string> $path
+     * @param list<array<string,mixed>> $fields
+     * @param string $addressScope
+     */
     private function addFields(array &$jsLayout, array $path, array $fields, string $addressScope): void
     {
         $node = &$jsLayout;
@@ -109,6 +137,13 @@ class LumaCheckoutAddressFields
         }
     }
 
+    /**
+     * Get the layout node at a path, null when it does not exist.
+     *
+     * @param array<mixed> $data
+     * @param array<int|string> $path
+     * @return mixed
+     */
     private function get(array $data, array $path): mixed
     {
         foreach ($path as $key) {

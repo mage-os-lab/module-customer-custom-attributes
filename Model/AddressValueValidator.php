@@ -22,6 +22,14 @@ class AddressValueValidator implements ResetAfterRequestInterface
     /** @var string[]|null read once per request: the checkout asks for every saved address of the customer */
     private ?array $checkoutCodes = null;
 
+    /**
+     * AddressValueValidator constructor.
+     *
+     * @param AddressAttributeProvider $attributeProvider
+     * @param OptionLabels $optionLabels
+     * @param ValueValidator $validator
+     * @param AttributeMetadataDataProvider $metadataDataProvider
+     */
     public function __construct(
         private readonly AddressAttributeProvider $attributeProvider,
         private readonly OptionLabels $optionLabels,
@@ -31,7 +39,10 @@ class AddressValueValidator implements ResetAfterRequestInterface
     }
 
     /**
-     * @param array<string, string|null> $values normalised values by attribute code; unknown codes are ignored
+     * Validate the custom values of an address.
+     *
+     * @param array<string,string|null> $values normalised values by attribute code; unknown codes are ignored
+     * @param int|string|null $storeId
      * @param string[] $enforceRequired codes whose "required" flag is enforced (the attribute is shown in the form the
      *        values came from); other attributes are only checked when they have a value
      * @return string[] translated messages
@@ -94,6 +105,9 @@ class AddressValueValidator implements ResetAfterRequestInterface
         return array_keys($this->attributeProvider->getUserDefined());
     }
 
+    /**
+     * Forget what was cached during the request.
+     */
     public function _resetState(): void
     {
         $this->checkoutCodes = null;

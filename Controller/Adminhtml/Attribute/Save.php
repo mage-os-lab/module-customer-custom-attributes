@@ -30,6 +30,23 @@ use Magento\Store\Model\WebsiteFactory;
  */
 class Save extends Attribute implements HttpPostActionInterface
 {
+    /**
+     * Save constructor.
+     *
+     * @param Context $context
+     * @param EntityContext $entityContext
+     * @param AttributeFactory $attributeFactory
+     * @param Registry $coreRegistry
+     * @param WebsiteFactory $websiteFactory
+     * @param FormProcessor $formProcessor
+     * @param FormData $formDataSerializer
+     * @param AttributeGroupStorage $groupStorage
+     * @param AttributeWebsiteStorage $websiteStorage
+     * @param WebsiteScopeNormalizer $websiteNormalizer
+     * @param StoreManagerInterface $storeManager
+     * @param EavConfig $eavConfig
+     * @param RequiredFormWarning $requiredFormWarning
+     */
     public function __construct(
         Context $context,
         EntityContext $entityContext,
@@ -48,6 +65,9 @@ class Save extends Attribute implements HttpPostActionInterface
         parent::__construct($context, $entityContext, $attributeFactory, $coreRegistry, $websiteFactory);
     }
 
+    /**
+     * Validate and save an attribute.
+     */
     public function execute()
     {
         $redirect = $this->resultFactory->create(ResultFactory::TYPE_REDIRECT);
@@ -83,7 +103,7 @@ class Save extends Attribute implements HttpPostActionInterface
         if ($attributeId && isset($post['scope']) && is_array($post['scope'])) {
             $websiteIds = array_map(static fn ($website): int => (int) $website->getId(), $this->storeManager->getWebsites());
             $scope = $this->websiteNormalizer->normalize($post['scope'], (string) $attribute->getFrontendInput(), $websiteIds);
-            $result['errors'] = array_merge($result['errors'], array_map(static fn (string $message): string => (string) __($message), $scope['errors']));
+            $result['errors'] = array_merge($result['errors'], array_map(static fn (array $error): string => (string) __($error['message'], ...$error['args']), $scope['errors']));
         }
         if ($result['errors'] !== []) {
             foreach ($result['errors'] as $error) {

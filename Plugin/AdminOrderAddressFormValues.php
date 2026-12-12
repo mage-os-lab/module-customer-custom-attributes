@@ -17,12 +17,20 @@ use Magento\Sales\Block\Adminhtml\Order\Address\Form;
  */
 class AdminOrderAddressFormValues
 {
+    /**
+     * AdminOrderAddressFormValues constructor.
+     *
+     * @param Registry $registry
+     */
     public function __construct(private readonly Registry $registry)
     {
     }
 
     /**
-     * @param array<string, mixed> $result
+     * Fill the custom fields of the order address edit form.
+     *
+     * @param Form $subject
+     * @param array<string,mixed> $result
      * @return array<string, mixed>
      */
     public function afterGetFormValues(Form $subject, array $result): array

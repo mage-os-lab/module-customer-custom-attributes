@@ -23,6 +23,20 @@ use Magento\Framework\Registry;
  */
 class Main extends AbstractMain
 {
+    /**
+     * Main constructor.
+     *
+     * @param Context $context
+     * @param Registry $registry
+     * @param FormFactory $formFactory
+     * @param EavHelper $eavData
+     * @param YesnoFactory $yesnoFactory
+     * @param InputtypeFactory $inputTypeFactory
+     * @param PropertyLocker $propertyLocker
+     * @param InputTypeMap $inputTypes
+     * @param EntityContext $entityContext
+     * @param array<string,mixed> $data
+     */
     public function __construct(
         Context $context,
         Registry $registry,
@@ -47,6 +61,9 @@ class Main extends AbstractMain
         );
     }
 
+    /**
+     * Adjust the fields of the core properties tab to the module.
+     */
     protected function _prepareForm()
     {
         parent::_prepareForm();
@@ -54,28 +71,29 @@ class Main extends AbstractMain
         $form = $this->getForm();
         $fieldset = $form->getElement('base_fieldset');
         foreach (['is_unique', 'frontend_class', 'default_value_date'] as $fieldId) {
-            $fieldset->removeField($fieldId);
+            $fieldset?->removeField($fieldId);
         }
 
         $values = [];
         foreach ($this->inputTypes->getLabels() as $type => $label) {
             $values[] = ['value' => $type, 'label' => __($label)];
         }
-        $inputField = $form->getElement('frontend_input')->setValues($values)->setLabel(__('Input Type'))->setTitle(__('Input Type'));
+        $inputField = $form->getElement('frontend_input')?->setValues($values)->setLabel(__('Input Type'))->setTitle(__('Input Type'));
 
         // An input type of another module (an attribute it left behind): shown as it is, so the page does not pretend it is a text field.
+        /** @var \Magento\Catalog\Model\ResourceModel\Eav\Attribute|null $attribute */
         $attribute = $this->getAttributeObject();
         $type = $attribute !== null && $attribute->getId() ? (string) $attribute->getFrontendInput() : '';
         if ($type !== '' && !$this->inputTypes->isSupported($type)) {
             $values[] = ['value' => $type, 'label' => __('%1 (not supported)', $type)];
-            $inputField->setValues($values)->setValue($type)->setNote(__(
+            $inputField?->setValues($values)->setValue($type)->setNote(__(
                 'This input type comes from another module and is not supported here. Saving keeps it: the labels, the forms and the other settings can be changed, but no default value, validation or options. Convert the attribute to a supported type with a data patch (for example a multiple select), or delete it.'
             ));
         }
 
         $maxLength = $this->entityContext->getMaxCodeLength();
         $form->getElement('attribute_code')
-            ->setClass(sprintf('validate-code validate-length maximum-length-%d', $maxLength))
+            ?->setClass(sprintf('validate-code validate-length maximum-length-%d', $maxLength))
             ->setNote(__(
                 'Used internally. Lowercase letters, digits and underscores only, starting with a letter, at most %1 characters. Cannot be changed later.',
                 $maxLength

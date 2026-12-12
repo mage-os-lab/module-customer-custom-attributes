@@ -22,7 +22,11 @@ class FieldAttributeBuilder
     ];
 
     /**
-     * @param array<string, mixed> $rules the attribute's validate_rules
+     * Build the HTML validation attributes of a field.
+     *
+     * @param string $inputType
+     * @param bool $required
+     * @param array<string,mixed> $rules the attribute's validate_rules
      * @return array<string, string|int|bool> HTML attribute => value (true = attribute without value);
      *         "pattern_message" is returned for the caller to translate and put into "title"
      */

@@ -20,6 +20,13 @@ class RelationAttributes
 {
     private const PARENT_INPUTS = ['select', 'multiselect', 'boolean'];
 
+    /**
+     * RelationAttributes constructor.
+     *
+     * @param AddressAttributeProvider $addressAttributes
+     * @param CustomerAttributeProvider $customerAttributes
+     * @param OptionLabels $optionLabels
+     */
     public function __construct(
         private readonly AddressAttributeProvider $addressAttributes,
         private readonly CustomerAttributeProvider $customerAttributes,
@@ -28,6 +35,9 @@ class RelationAttributes
     }
 
     /**
+     * Get the attributes of an area that rules can use.
+     *
+     * @param string $entity
      * @return array<string, AbstractAttribute> by code
      */
     public function getAttributes(string $entity): array
@@ -40,6 +50,9 @@ class RelationAttributes
     }
 
     /**
+     * Get the option values of each attribute that can be a parent.
+     *
+     * @param string $entity
      * @return array<string, string[]> option values by code of the attributes that may be parents
      */
     public function getParentOptions(string $entity): array
@@ -54,6 +67,9 @@ class RelationAttributes
     }
 
     /**
+     * Get the attribute ids by code.
+     *
+     * @param string $entity
      * @return array<string, int> attribute id by code
      */
     public function getIds(string $entity): array

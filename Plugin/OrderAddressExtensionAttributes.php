@@ -25,6 +25,13 @@ use Magento\Sales\Api\OrderRepositoryInterface;
  */
 class OrderAddressExtensionAttributes
 {
+    /**
+     * OrderAddressExtensionAttributes constructor.
+     *
+     * @param OrderAddressExtensionFactory $extensionFactory
+     * @param OrderExtensionFactory $orderExtensionFactory
+     * @param AddressAttributeValueFactory $valueFactory
+     */
     public function __construct(
         private readonly OrderAddressExtensionFactory $extensionFactory,
         private readonly OrderExtensionFactory $orderExtensionFactory,
@@ -50,8 +57,7 @@ class OrderAddressExtensionAttributes
     }
 
     /**
-     * Used for both repositories as well: plugin methods are matched by name, so this also runs for
-     * OrderAddressRepositoryInterface::getList(), whose items are order addresses.
+     * Used for both repositories as well: plugin methods are matched by name, so this also runs for OrderAddressRepositoryInterface::getList(), whose items are order addresses.
      *
      * @param OrderRepositoryInterface|OrderAddressRepositoryInterface $subject
      * @param OrderSearchResultInterface|OrderAddressSearchResultInterface $result
@@ -69,6 +75,11 @@ class OrderAddressExtensionAttributes
         return $result;
     }
 
+    /**
+     * Set the extension attributes of an order and its addresses.
+     *
+     * @param OrderInterface $order
+     */
     private function populateOrder(OrderInterface $order): void
     {
         $this->populateCustomerValues($order);
@@ -86,6 +97,11 @@ class OrderAddressExtensionAttributes
         }
     }
 
+    /**
+     * Set the customer values of an order as extension attributes.
+     *
+     * @param OrderInterface $order
+     */
     private function populateCustomerValues(OrderInterface $order): void
     {
         $rows = $order->getData(OrderLoadAfter::DATA_KEY);
@@ -101,6 +117,11 @@ class OrderAddressExtensionAttributes
         $order->setExtensionAttributes($extension);
     }
 
+    /**
+     * Set the values of an order address as extension attributes.
+     *
+     * @param OrderAddressInterface $address
+     */
     private function populateAddress(OrderAddressInterface $address): void
     {
         $rows = $address->getData(EntryProvider::SNAPSHOT_KEY);

@@ -12,6 +12,7 @@ use PHPUnit\Framework\TestCase;
 
 class EmailTypesTest extends TestCase
 {
+    /** @var EmailTypes */
     private EmailTypes $types;
 
     protected function setUp(): void
@@ -21,8 +22,8 @@ class EmailTypesTest extends TestCase
 
     public function testTheFourEmailsInTheirListOrder(): void
     {
-        self::assertSame(['order', 'invoice', 'shipment', 'creditmemo'], EmailTypes::all());
-        self::assertSame(['New Order', 'Invoice', 'Shipment', 'Credit Memo'], array_values(EmailTypes::labels()));
+        self::assertSame(['order', 'invoice', 'shipment', 'creditmemo'], $this->types->all());
+        self::assertSame(['New Order', 'Invoice', 'Shipment', 'Credit Memo'], array_values($this->types->labels()));
     }
 
     public function testAListKeepsTheKnownEmailsOnceInTheFixedOrder(): void
@@ -35,7 +36,7 @@ class EmailTypesTest extends TestCase
     public function testTheEarlierYesMeansEveryEmail(): void
     {
         foreach ([1, '1', true] as $yes) {
-            self::assertSame(EmailTypes::all(), $this->types->normalize($yes));
+            self::assertSame($this->types->all(), $this->types->normalize($yes));
         }
     }
 

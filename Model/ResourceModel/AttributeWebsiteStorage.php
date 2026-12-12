@@ -18,11 +18,19 @@ class AttributeWebsiteStorage
 {
     private const TABLE = 'customer_eav_attribute_website';
 
+    /**
+     * AttributeWebsiteStorage constructor.
+     *
+     * @param ResourceConnection $resource
+     */
     public function __construct(private readonly ResourceConnection $resource)
     {
     }
 
     /**
+     * Load the per-website settings of an attribute.
+     *
+     * @param int $attributeId
      * @return array<int, array{is_visible: int|null, is_required: int|null, default_value: string|null}> by website id
      */
     public function load(int $attributeId): array
@@ -45,7 +53,10 @@ class AttributeWebsiteStorage
     }
 
     /**
-     * @param array<int, array{is_visible: int|null, is_required: int|null, default_value: string|null}> $rows by website id
+     * Replace the per-website settings of an attribute.
+     *
+     * @param int $attributeId
+     * @param array<int,array{is_visible:int|null,is_required:int|null,default_value:string|null}> $rows by website id
      */
     public function save(int $attributeId, array $rows): void
     {

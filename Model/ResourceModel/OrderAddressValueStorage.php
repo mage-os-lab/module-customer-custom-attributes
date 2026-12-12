@@ -23,11 +23,18 @@ class OrderAddressValueStorage
     private const CONNECTION = 'sales';
     private const COLUMNS = ['attribute_code', 'attribute_label', 'input_type', 'value', 'value_label'];
 
+    /**
+     * OrderAddressValueStorage constructor.
+     *
+     * @param ResourceConnection $resource
+     */
     public function __construct(private readonly ResourceConnection $resource)
     {
     }
 
     /**
+     * Load the value rows of order addresses.
+     *
      * @param int[] $orderAddressIds
      * @return array<int, list<array{attribute_code: string, attribute_label: ?string, input_type: ?string, value: ?string, value_label: ?string}>>
      */
@@ -53,7 +60,10 @@ class OrderAddressValueStorage
     }
 
     /**
-     * @param list<array{attribute_code: string, attribute_label: ?string, input_type: ?string, value: ?string, value_label: ?string}> $rows
+     * Store the value rows of an order address.
+     *
+     * @param int $orderAddressId
+     * @param list<array{attribute_code:string,attribute_label:?string,input_type:?string,value:?string,value_label:?string}> $rows
      */
     public function save(int $orderAddressId, array $rows): void
     {
@@ -72,6 +82,9 @@ class OrderAddressValueStorage
     }
 
     /**
+     * Delete values of an order address.
+     *
+     * @param int $orderAddressId
      * @param string[] $attributeCodes
      */
     public function remove(int $orderAddressId, array $attributeCodes): void

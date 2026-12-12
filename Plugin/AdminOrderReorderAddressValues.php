@@ -28,6 +28,14 @@ use Magento\Sales\Model\Order\Address as OrderAddress;
  */
 class AdminOrderReorderAddressValues
 {
+    /**
+     * AdminOrderReorderAddressValues constructor.
+     *
+     * @param AddressAttributeProvider $attributeProvider
+     * @param ReorderValues $reorderValues
+     * @param CustomerAttributeProvider $customerAttributes
+     * @param QuoteValueStorage $quoteValues
+     */
     public function __construct(
         private readonly AddressAttributeProvider $attributeProvider,
         private readonly ReorderValues $reorderValues,
@@ -36,6 +44,14 @@ class AdminOrderReorderAddressValues
     ) {
     }
 
+    /**
+     * Carry the values of the original order over to a reorder.
+     *
+     * @param Create $subject
+     * @param Create $result
+     * @param Order $order
+     * @return Create
+     */
     public function afterInitFromOrder(Create $subject, Create $result, Order $order): Create
     {
         $quote = $subject->getQuote();
@@ -62,6 +78,12 @@ class AdminOrderReorderAddressValues
         return $result;
     }
 
+    /**
+     * Carry the customer values of the original order to the new quote.
+     *
+     * @param Order $order
+     * @param \Magento\Quote\Model\Quote $quote
+     */
     private function carryCustomerValues(Order $order, \Magento\Quote\Model\Quote $quote): void
     {
         $attributes = $this->customerAttributes->getUserDefined();

@@ -21,6 +21,17 @@ use Magento\Backend\Helper\Data as BackendHelper;
  */
 class Grid extends Extended
 {
+    /**
+     * Grid constructor.
+     *
+     * @param Context $context
+     * @param BackendHelper $backendHelper
+     * @param EntityContext $entityContext
+     * @param InputTypeMap $inputTypes
+     * @param AttributeFormStorage $formStorage
+     * @param FormColumn $formColumn
+     * @param array<string,mixed> $data
+     */
     public function __construct(
         Context $context,
         BackendHelper $backendHelper,
@@ -33,8 +44,12 @@ class Grid extends Extended
         parent::__construct($context, $backendHelper, $data);
     }
 
+    /** @var string */
     protected $_massactionBlockName = Grid\Massaction::class;
 
+    /**
+     * Set up the grid id and the default sorting.
+     */
     protected function _construct()
     {
         parent::_construct();
@@ -44,6 +59,9 @@ class Grid extends Extended
         $this->setSaveParametersInSession(true);
     }
 
+    /**
+     * Load the user-defined attributes of the area.
+     */
     protected function _prepareCollection()
     {
         $collection = $this->entityContext->createCollection();
@@ -66,6 +84,9 @@ class Grid extends Extended
         return parent::_afterLoadCollection();
     }
 
+    /**
+     * Define the grid columns.
+     */
     protected function _prepareColumns()
     {
         $yesNo = ['1' => __('Yes'), '0' => __('No')];
@@ -124,7 +145,8 @@ class Grid extends Extended
     }
 
     /**
-     * @param \Magento\Framework\DataObject $row
+     * Define the mass actions of the grid.
+     *
      * @return string
      */
     protected function _prepareMassaction()
@@ -151,6 +173,11 @@ class Grid extends Extended
         return $this;
     }
 
+    /**
+     * Get the edit URL of a row.
+     *
+     * @param mixed $row
+     */
     public function getRowUrl($row)
     {
         return $this->getUrl('*/*/edit', [

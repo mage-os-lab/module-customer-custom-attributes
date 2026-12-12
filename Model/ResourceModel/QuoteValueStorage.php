@@ -18,11 +18,19 @@ class QuoteValueStorage
     private const TABLE = 'mageos_cca_quote_value';
     private const CONNECTION = 'checkout';
 
+    /**
+     * QuoteValueStorage constructor.
+     *
+     * @param ResourceConnection $resource
+     */
     public function __construct(private readonly ResourceConnection $resource)
     {
     }
 
     /**
+     * Load the customer attribute values of a quote.
+     *
+     * @param int $quoteId
      * @return array<int, string> attribute id => value
      */
     public function load(int $quoteId): array
@@ -43,7 +51,10 @@ class QuoteValueStorage
     }
 
     /**
-     * @param array<int, string|null> $values attribute id => value, null deletes the row
+     * Store customer attribute values on a quote.
+     *
+     * @param int $quoteId
+     * @param array<int,string|null> $values attribute id => value, null deletes the row
      */
     public function save(int $quoteId, array $values): void
     {

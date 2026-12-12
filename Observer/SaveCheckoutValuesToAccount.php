@@ -30,6 +30,20 @@ use Psr\Log\LoggerInterface;
  */
 class SaveCheckoutValuesToAccount implements ObserverInterface
 {
+    /**
+     * SaveCheckoutValuesToAccount constructor.
+     *
+     * @param CustomerAttributeProvider $attributeProvider
+     * @param CustomerCheckoutAttributes $checkoutAttributes
+     * @param AccountSaveDecider $decider
+     * @param ValidateRulesBuilder $rulesBuilder
+     * @param AdminOnlyAccess $adminOnly
+     * @param ValueNormalizer $normalizer
+     * @param CustomerFactory $customerFactory
+     * @param CustomerResource $customerResource
+     * @param CheckoutSections $checkoutSections
+     * @param LoggerInterface $logger
+     */
     public function __construct(
         private readonly CustomerAttributeProvider $attributeProvider,
         private readonly CustomerCheckoutAttributes $checkoutAttributes,
@@ -44,6 +58,11 @@ class SaveCheckoutValuesToAccount implements ObserverInterface
     ) {
     }
 
+    /**
+     * Copy values typed in the checkout to the customer account.
+     *
+     * @param Observer $observer
+     */
     public function execute(Observer $observer): void
     {
         $quote = $observer->getEvent()->getQuote();

@@ -21,12 +21,23 @@ use Psr\Log\LoggerInterface;
  */
 class QuoteMergeCustomerValues implements ObserverInterface
 {
+    /**
+     * QuoteMergeCustomerValues constructor.
+     *
+     * @param CustomerCheckoutAttributes $checkoutAttributes
+     * @param LoggerInterface $logger
+     */
     public function __construct(
         private readonly CustomerCheckoutAttributes $checkoutAttributes,
         private readonly LoggerInterface $logger
     ) {
     }
 
+    /**
+     * Keep the values of a guest quote when it is merged into the customer quote.
+     *
+     * @param Observer $observer
+     */
     public function execute(Observer $observer): void
     {
         $target = $observer->getEvent()->getQuote();

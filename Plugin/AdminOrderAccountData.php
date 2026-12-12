@@ -16,12 +16,20 @@ use Magento\Sales\Block\Adminhtml\Order\View\Info;
  */
 class AdminOrderAccountData
 {
+    /**
+     * AdminOrderAccountData constructor.
+     *
+     * @param Escaper $escaper
+     */
     public function __construct(private readonly Escaper $escaper)
     {
     }
 
     /**
-     * @param array<int|string, array{label: string, value: string}> $result
+     * Add the order values to the account data of the admin order view.
+     *
+     * @param Info $subject
+     * @param array<int|string,array{label:string,value:string}> $result
      * @return array<int|string, array{label: string, value: string}>
      */
     public function afterGetCustomerAccountData(Info $subject, array $result): array

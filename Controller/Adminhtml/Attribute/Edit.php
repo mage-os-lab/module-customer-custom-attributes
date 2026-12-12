@@ -22,6 +22,16 @@ use Magento\Store\Model\WebsiteFactory;
  */
 class Edit extends Attribute implements HttpGetActionInterface
 {
+    /**
+     * Edit constructor.
+     *
+     * @param Context $context
+     * @param EntityContext $entityContext
+     * @param AttributeFactory $attributeFactory
+     * @param Registry $coreRegistry
+     * @param WebsiteFactory $websiteFactory
+     * @param RequiredFormWarning $requiredFormWarning
+     */
     public function __construct(
         Context $context,
         EntityContext $entityContext,
@@ -33,6 +43,9 @@ class Edit extends Attribute implements HttpGetActionInterface
         parent::__construct($context, $entityContext, $attributeFactory, $coreRegistry, $websiteFactory);
     }
 
+    /**
+     * Show the edit page of an attribute.
+     */
     public function execute()
     {
         $attribute = $this->createAttribute();
@@ -51,12 +64,16 @@ class Edit extends Attribute implements HttpGetActionInterface
 
         $label = $attribute->getFrontendLabel();
         $label = is_array($label) ? (string) reset($label) : (string) $label;
-        $page = $this->resultFactory->create(ResultFactory::TYPE_PAGE);
+        $page = $this->createPage();
         return $this->preparePage($page, $label !== '' ? $label : $attribute->getAttributeCode());
     }
 
     /**
-     * @param array<string, mixed> $params
+     * Create a redirect to the given path.
+     *
+     * @param string $path
+     * @param array<string,mixed> $params
+     * @return \Magento\Framework\Controller\ResultInterface
      */
     private function resultRedirect(string $path, array $params)
     {

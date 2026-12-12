@@ -28,9 +28,26 @@ use Magento\Store\Model\ScopeInterface;
 /**
  * The custom address attributes of a storefront form, ready to render: label, input type, options, current value and the
  * HTML validation attributes. The same view model serves every storefront form that shows address attributes.
+ *
+ * @phpstan-type Field array{code: string, label: string, input: string, required: bool, display: string, options: list<array{value: string, label: string}>, value: string|list<string>, attributes: array<string, string|int|bool>}
  */
 class FormAttributes implements ArgumentInterface
 {
+    /**
+     * FormAttributes constructor.
+     *
+     * @param AttributeMetadataDataProvider $metadataDataProvider
+     * @param AddressAttributeProvider $attributeProvider
+     * @param CustomerAttributeProvider $customerAttributeProvider
+     * @param FieldAttributeBuilder $attributeBuilder
+     * @param ValueNormalizer $normalizer
+     * @param RuleProvider $ruleProvider
+     * @param CustomerSession $customerSession
+     * @param ScopeConfigInterface $scopeConfig
+     * @param ValidateRulesBuilder $rulesBuilder
+     * @param AdminOnlyAccess $adminOnly
+     * @param VisibilityResolver $visibilityResolver
+     */
     public function __construct(
         private readonly AttributeMetadataDataProvider $metadataDataProvider,
         private readonly AddressAttributeProvider $attributeProvider,
@@ -41,13 +58,17 @@ class FormAttributes implements ArgumentInterface
         private readonly CustomerSession $customerSession,
         private readonly ScopeConfigInterface $scopeConfig,
         private readonly ValidateRulesBuilder $rulesBuilder,
-        private readonly AdminOnlyAccess $adminOnly
+        private readonly AdminOnlyAccess $adminOnly,
+        private readonly VisibilityResolver $visibilityResolver
     ) {
     }
 
     /**
+     * Get the custom address fields of a storefront form.
+     *
      * @param string $formCode e.g. "customer_address_edit"
-     * @return list<array{code: string, label: string, input: string, required: bool, display: string, options: list<array{value: string, label: string}>, value: string|list<string>, attributes: array<string, string|int|bool>}>
+     * @param AddressInterface|null $address
+     * @return list<Field>
      */
     public function getAddressFields(string $formCode, ?AddressInterface $address = null): array
     {
@@ -62,7 +83,9 @@ class FormAttributes implements ArgumentInterface
     /**
      * The custom customer attributes of a storefront form, e.g. "customer_account_create" or "customer_account_edit".
      *
-     * @return list<array{code: string, label: string, input: string, required: bool, display: string, options: list<array{value: string, label: string}>, value: string|list<string>, attributes: array<string, string|int|bool>}>
+     * @param string $formCode
+     * @param CustomerInterface|null $customer
+     * @return list<Field>
      */
     public function getCustomerFields(string $formCode, ?CustomerInterface $customer = null): array
     {
@@ -75,8 +98,13 @@ class FormAttributes implements ArgumentInterface
     }
 
     /**
-     * @param array<string, \Magento\Eav\Model\Entity\Attribute\AbstractAttribute> $userDefined
-     * @return list<array<string, mixed>>
+     * Build the field data of the attributes of a form.
+     *
+     * @param string $entityType
+     * @param string $formCode
+     * @param array<string,\Magento\Eav\Model\Entity\Attribute\AbstractAttribute> $userDefined
+     * @param object|null $entity
+     * @return list<Field>
      */
     private function buildFields(string $entityType, string $formCode, array $userDefined, ?object $entity): array
     {
@@ -117,6 +145,10 @@ class FormAttributes implements ArgumentInterface
     }
 
     /**
+     * Get the options of a select or multiple select attribute.
+     *
+     * @param \Magento\Eav\Model\Entity\Attribute\AbstractAttribute $attribute
+     * @param string $input
      * @return list<array{value: string, label: string}>
      */
     private function getOptions(\Magento\Eav\Model\Entity\Attribute\AbstractAttribute $attribute, string $input): array
@@ -135,6 +167,11 @@ class FormAttributes implements ArgumentInterface
     }
 
     /**
+     * Get the current value of a field.
+     *
+     * @param \Magento\Eav\Model\Entity\Attribute\AbstractAttribute $attribute
+     * @param string $input
+     * @param object|null $entity
      * @return string|list<string>
      */
     private function getValue(
@@ -156,11 +193,10 @@ class FormAttributes implements ArgumentInterface
     }
 
     /**
-     * Data for the storefront script that hides the fields of attributes whose dependency rule or customer group does not
-     * apply (the same rules the server enforces).
+     * Data for the storefront script that hides the fields of attributes whose dependency rule or customer group does not apply (the same rules the server enforces).
      *
      * @param string $entity "customer" or "address"
-     * @param list<array{code: string}> $fields the fields of the form (see getAddressFields / getCustomerFields)
+     * @param list<array{code:string}> $fields the fields of the form (see getAddressFields / getCustomerFields)
      * @param int|null $groupId the customer group to apply; null: the logged-in customer's, else the default group of new accounts
      * @return array{codes: string[], rules: list<array{parent: string, option: string, dependent: string}>, restrictions: object, groupId: int|null}
      */
@@ -173,7 +209,7 @@ class FormAttributes implements ArgumentInterface
             'codes' => array_column($fields, 'code'),
             'rules' => $this->ruleProvider->getRules($entity),
             // only what applies to this customer group, not the list of groups
-            'restrictions' => (object) VisibilityResolver::restrictionsForGroup($this->ruleProvider->getGroupRestrictions($entity), $groupId),
+            'restrictions' => (object) $this->visibilityResolver->restrictionsForGroup($this->ruleProvider->getGroupRestrictions($entity), $groupId),
             'groupId' => $groupId,
         ];
     }

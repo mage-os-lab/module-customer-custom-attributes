@@ -19,6 +19,10 @@ class EmailTemplateInserter
     private const ANCHOR = 'class="method-info"';
 
     /**
+     * Insert the section variable into an email template.
+     *
+     * @param string $templateText
+     * @param string $directive
      * @return string|null the template text with the variable, null when nothing is to be inserted
      */
     public function insert(string $templateText, string $directive): ?string

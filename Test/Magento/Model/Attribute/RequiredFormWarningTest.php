@@ -28,8 +28,8 @@ class RequiredFormWarningTest extends TestCase
 
     /**
      * @param string[] $forms
-     * @param array<int, array{is_required: int|null}> $websites
-     * @param array<string, mixed> $rules
+     * @param array<int,array{is_required:int|null}> $websites
+     * @param array<string,mixed> $rules
      */
     private function warn(bool $required, array $forms, array $websites = [], array $rules = [], string $entity = 'customer', string $label = 'Tax code'): void
     {

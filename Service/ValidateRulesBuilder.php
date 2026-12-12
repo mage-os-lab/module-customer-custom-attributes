@@ -54,8 +54,23 @@ class ValidateRulesBuilder
     public const DISPLAY_CHECKBOX = 'checkbox';
 
     /**
-     * @param array<string, mixed> $data posted form data
-     * @return array{rules: array<string, int|string>, frontend_class: string, errors: string[]}
+     * ValidateRulesBuilder constructor.
+     *
+     * @param EmailTypes $emailTypeList
+     * @param CheckoutPositions $positions
+     */
+    public function __construct(
+        private readonly EmailTypes $emailTypeList,
+        private readonly CheckoutPositions $positions
+    ) {
+    }
+
+    /**
+     * Turn the form settings into the stored validation rules.
+     *
+     * @param string $inputType
+     * @param array<string,mixed> $data posted form data
+     * @return array{rules: array<string, int|string|array<string>>, frontend_class: string, errors: string[]}
      */
     public function build(string $inputType, array $data): array
     {
@@ -70,8 +85,8 @@ class ValidateRulesBuilder
                 $validation = '';
             }
 
-            $min = $this->parseLength($data['min_text_length'] ?? null, 'Minimum text length', $errors);
-            $max = $this->parseLength($data['max_text_length'] ?? null, 'Maximum text length', $errors);
+            $min = $this->parseLength($data['min_text_length'] ?? null, 'Minimum text length must be a whole number, zero or greater.', $errors);
+            $max = $this->parseLength($data['max_text_length'] ?? null, 'Maximum text length must be a whole number, zero or greater.', $errors);
             if ($min > 0 && $max > 0 && $min > $max) {
                 $errors[] = 'Minimum text length cannot be greater than the maximum text length.';
             }
@@ -99,8 +114,8 @@ class ValidateRulesBuilder
                 $rules[self::DISPLAY_KEY] = $display;
             }
         } elseif ($inputType === 'date') {
-            $min = $this->parseDate($data['date_range_min'] ?? null, 'Minimum date', $errors);
-            $max = $this->parseDate($data['date_range_max'] ?? null, 'Maximum date', $errors);
+            $min = $this->parseDate($data['date_range_min'] ?? null, 'Minimum date must be a date in the format YYYY-MM-DD.', $errors);
+            $max = $this->parseDate($data['date_range_max'] ?? null, 'Maximum date must be a date in the format YYYY-MM-DD.', $errors);
             if ($min !== null && $max !== null && $min > $max) {
                 $errors[] = 'Minimum date cannot be later than the maximum date.';
             }
@@ -119,14 +134,14 @@ class ValidateRulesBuilder
         if (!empty($data['admin_only'])) {
             $rules[self::ADMIN_ONLY_KEY] = 1;
         }
-        $emails = (new EmailTypes())->normalize($data['show_in_email'] ?? null);
+        $emails = $this->emailTypeList->normalize($data['show_in_email'] ?? null);
         if ($emails !== []) {
             $rules[self::EMAIL_KEY] = $emails;
         }
 
         $position = (string) ($data['checkout_position'] ?? '');
         if ($position !== '') {
-            if (!CheckoutPositions::isValid($position)) {
+            if (!$this->positions->isValid($position)) {
                 $errors[] = 'Invalid checkout position.';
             } else {
                 $rules[self::CHECKOUT_POSITION_KEY] = $position;
@@ -149,10 +164,10 @@ class ValidateRulesBuilder
     }
 
     /**
-     * Whether the value of a customer attribute is saved on the orders: yes unless the attribute was switched off, so attributes
-     * saved before the setting existed keep their behaviour.
+     * Whether the value of a customer attribute is saved on the orders: yes unless the attribute was switched off, so attributes saved before the setting existed keep their behaviour.
      *
-     * @param array<string, mixed> $rules
+     * @param array<string,mixed> $rules
+     * @return bool
      */
     public function savesOnOrder(array $rules): bool
     {
@@ -160,7 +175,10 @@ class ValidateRulesBuilder
     }
 
     /**
-     * @param array<string, mixed> $rules
+     * Whether checkout values are copied to the customer account.
+     *
+     * @param array<string,mixed> $rules
+     * @return bool
      */
     public function savesToAccount(array $rules): bool
     {
@@ -170,17 +188,20 @@ class ValidateRulesBuilder
     /**
      * The order emails the attribute is shown in ("Show in Emails"); a stored 1 of the earlier Yes/No flag means every email.
      *
-     * @param array<string, mixed> $rules
+     * @param array<string,mixed> $rules
      * @return string[] codes of {@see EmailTypes}
      */
     public function emailTypes(array $rules): array
     {
-        return (new EmailTypes())->normalize($rules[self::EMAIL_KEY] ?? null);
+        return $this->emailTypeList->normalize($rules[self::EMAIL_KEY] ?? null);
     }
 
     /**
-     * @param array<string, mixed> $rules
+     * Whether the value is shown in an order email.
+     *
+     * @param array<string,mixed> $rules
      * @param string|null $type one email (a code of {@see EmailTypes}), any email when omitted
+     * @return bool
      */
     public function showsInEmail(array $rules, ?string $type = null): bool
     {
@@ -191,14 +212,14 @@ class ValidateRulesBuilder
     /**
      * The checkout settings of a customer attribute from its stored rules.
      *
-     * @param array<string, mixed> $rules
+     * @param array<string,mixed> $rules
      * @return array{position: string, sort: int, prefill: bool}
      */
     public function getCheckoutSettings(array $rules): array
     {
         $position = $rules[self::CHECKOUT_POSITION_KEY] ?? '';
         return [
-            'position' => CheckoutPositions::isValid($position) ? (string) $position : CheckoutPositions::default(),
+            'position' => $this->positions->isValid($position) ? (string) $position : $this->positions->default(),
             'sort' => max(0, (int) ($rules[self::CHECKOUT_SORT_KEY] ?? 0)),
             'prefill' => !empty($rules[self::CHECKOUT_PREFILL_KEY]),
         ];
@@ -208,9 +229,13 @@ class ValidateRulesBuilder
      * Reverse of the date parsing, for filling the form from stored rules.
      */
     /**
-     * How the options are drawn on the storefront: "radio" (dropdown and yes/no shown as radio buttons), "checkbox"
-     * (multiple select shown as checkboxes) or "" (the default dropdown or list). The data stays a standard select or
-     * multiselect value, so only the form changes.
+     * How the options are drawn on the storefront: "radio" (dropdown and yes/no shown as radio buttons), "checkbox" (multiple select shown as checkboxes) or "" (the default dropdown or list).
+     *
+     * The data stays a standard select or multiselect value, so only the form changes.
+     *
+     * @param string $inputType
+     * @param array<string,mixed> $rules
+     * @return string
      */
     public function getDisplay(string $inputType, array $rules): string
     {
@@ -219,11 +244,23 @@ class ValidateRulesBuilder
         return $choiceInput && $display !== '' && $display === $this->getAllowedDisplay($inputType) ? $display : '';
     }
 
+    /**
+     * Get the other display an input type allows.
+     *
+     * @param string $inputType
+     * @return string
+     */
     private function getAllowedDisplay(string $inputType): string
     {
         return $inputType === 'multiselect' ? self::DISPLAY_CHECKBOX : self::DISPLAY_RADIO;
     }
 
+    /**
+     * Format a stored timestamp as a date.
+     *
+     * @param mixed $timestamp
+     * @return string
+     */
     public function formatDate(mixed $timestamp): string
     {
         if (!is_numeric($timestamp) || (int) $timestamp === 0) {
@@ -233,31 +270,41 @@ class ValidateRulesBuilder
     }
 
     /**
+     * Read a length setting and collect its error.
+     *
+     * @param mixed $value
+     * @param string $message
      * @param string[] $errors
+     * @return int
      */
-    private function parseLength(mixed $value, string $label, array &$errors): int
+    private function parseLength(mixed $value, string $message, array &$errors): int
     {
         if ($value === null || $value === '') {
             return 0;
         }
         if (!is_scalar($value) || !ctype_digit((string) $value)) {
-            $errors[] = sprintf('%s must be a whole number, zero or greater.', $label);
+            $errors[] = $message;
             return 0;
         }
         return (int) $value;
     }
 
     /**
+     * Read a date setting and collect its error.
+     *
+     * @param mixed $value
+     * @param string $message
      * @param string[] $errors
+     * @return int|null
      */
-    private function parseDate(mixed $value, string $label, array &$errors): ?int
+    private function parseDate(mixed $value, string $message, array &$errors): ?int
     {
         if ($value === null || $value === '') {
             return null;
         }
         $date = is_string($value) ? \DateTimeImmutable::createFromFormat('!' . self::DATE_FORMAT, $value, new \DateTimeZone('UTC')) : false;
         if ($date === false || $date->format(self::DATE_FORMAT) !== $value) {
-            $errors[] = sprintf('%s must be a date in the format YYYY-MM-DD.', $label);
+            $errors[] = $message;
             return null;
         }
         return $date->getTimestamp();

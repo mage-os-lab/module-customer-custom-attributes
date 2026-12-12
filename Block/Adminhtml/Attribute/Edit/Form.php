@@ -14,6 +14,9 @@ use Magento\Backend\Block\Widget\Form\Generic;
  */
 class Form extends Generic
 {
+    /**
+     * Create the empty form that the tabs add their fields to.
+     */
     protected function _prepareForm()
     {
         $form = $this->_formFactory->create(

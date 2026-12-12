@@ -33,7 +33,10 @@ class AdminOnlyAccess
     private const ACCOUNT_FORMS = ['customer_account_create', 'customer_account_edit'];
 
     /**
-     * @param array<string, mixed> $rules the validate rules of the attribute
+     * Whether only the admin may change the value.
+     *
+     * @param array<string,mixed> $rules the validate rules of the attribute
+     * @return bool
      */
     public function isAdminOnly(array $rules): bool
     {
@@ -41,11 +44,13 @@ class AdminOnlyAccess
     }
 
     /**
-     * Whether a customer save in this context is one the customer (or a visitor) sends, so the values of admin-only attributes
-     * must not change.
+     * Whether a customer save in this context is one the customer (or a visitor) sends, so the values of admin-only attributes must not change.
      *
      * @param string|null $area the area code, null when none is set (the command line, a setup script)
      * @param int|null $userType the user type of the API call (UserContextInterface), null when unknown
+     * @param string $fullAction
+     * @param string $httpMethod
+     * @return bool
      */
     public function appliesTo(?string $area, ?int $userType, string $fullAction, string $httpMethod): bool
     {
@@ -59,10 +64,12 @@ class AdminOnlyAccess
     }
 
     /**
-     * Required and admin-only cannot go together in a form the customer fills in: the field is not printed, so the customer could never
-     * satisfy the requirement.
+     * Required and admin-only cannot go together in a form the customer fills in: the field is not printed, so the customer could never satisfy the requirement.
      *
+     * @param bool $adminOnly
+     * @param bool $required
      * @param string[] $forms the forms the attribute is in
+     * @return bool
      */
     public function conflictsWithRequired(bool $adminOnly, bool $required, array $forms): bool
     {

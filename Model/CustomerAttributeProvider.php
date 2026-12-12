@@ -20,11 +20,18 @@ class CustomerAttributeProvider implements ResetAfterRequestInterface
     /** @var array<string, AbstractAttribute>|null */
     private ?array $attributes = null;
 
+    /**
+     * CustomerAttributeProvider constructor.
+     *
+     * @param EavConfig $eavConfig
+     */
     public function __construct(private readonly EavConfig $eavConfig)
     {
     }
 
     /**
+     * Get the user-defined customer attributes by code.
+     *
      * @return array<string, AbstractAttribute>
      */
     public function getUserDefined(): array
@@ -40,6 +47,9 @@ class CustomerAttributeProvider implements ResetAfterRequestInterface
         return $this->attributes;
     }
 
+    /**
+     * Forget what was cached during the request.
+     */
     public function _resetState(): void
     {
         $this->attributes = null;

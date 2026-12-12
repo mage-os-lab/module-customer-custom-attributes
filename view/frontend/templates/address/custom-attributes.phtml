@@ -22,8 +22,8 @@ $fields = $viewModel->getAddressFields((string) $block->getData('form_code'), $a
 <?php if ($fields): ?>
     <div class="mageos-cca-address-attributes grid gap-4 md:grid-cols-2 mt-4">
         <?php foreach ($fields as $field): ?>
-            <?= $block->setData('field', $field)->fetchView($block->getTemplateFile('MageOS_CustomerCustomAttributes::form/field.phtml')) ?>
+            <?= /* @noEscape */ $block->setData('field', $field)->fetchView($block->getTemplateFile('MageOS_CustomerCustomAttributes::form/field.phtml')) ?>
         <?php endforeach; ?>
     </div>
-    <?= $block->setData('visibility', $viewModel->getVisibilityConfig('address', $fields))->fetchView($block->getTemplateFile('MageOS_CustomerCustomAttributes::form/visibility.phtml')) ?>
+    <?= /* @noEscape */ $block->setData('visibility', $viewModel->getVisibilityConfig('address', $fields))->fetchView($block->getTemplateFile('MageOS_CustomerCustomAttributes::form/visibility.phtml')) ?>
 <?php endif; ?>

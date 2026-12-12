@@ -22,9 +22,11 @@ class EmailTypes
     public const CREDITMEMO = 'creditmemo';
 
     /**
+     * Get the order emails with their labels.
+     *
      * @return array<string, string> code => label, in the order the emails are listed
      */
-    public static function labels(): array
+    public function labels(): array
     {
         return [
             self::ORDER => 'New Order',
@@ -35,28 +37,31 @@ class EmailTypes
     }
 
     /**
+     * Get the codes of all order emails.
+     *
      * @return string[]
      */
-    public static function all(): array
+    public function all(): array
     {
-        return array_keys(self::labels());
+        return array_keys($this->labels());
     }
 
     /**
      * The emails of a stored or posted value, known codes only, each once, in the order of {@see all()}.
      *
+     * @param mixed $value
      * @return string[]
      */
     public function normalize(mixed $value): array
     {
         if (is_array($value)) {
             $codes = array_map('strval', $value);
-            return array_values(array_intersect(self::all(), $codes));
+            return array_values(array_intersect($this->all(), $codes));
         }
         $scalar = is_scalar($value) ? (string) $value : '';
         if ($scalar === '1') {
-            return self::all();
+            return $this->all();
         }
-        return in_array($scalar, self::all(), true) ? [$scalar] : [];
+        return in_array($scalar, $this->all(), true) ? [$scalar] : [];
     }
 }

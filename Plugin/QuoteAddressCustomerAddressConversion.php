@@ -20,12 +20,21 @@ use Magento\Quote\Model\Quote\Address as QuoteAddress;
  */
 class QuoteAddressCustomerAddressConversion
 {
+    /**
+     * QuoteAddressCustomerAddressConversion constructor.
+     *
+     * @param AddressAttributeProvider $attributeProvider
+     */
     public function __construct(private readonly AddressAttributeProvider $attributeProvider)
     {
     }
 
     /**
      * Quote address -> customer address data object.
+     *
+     * @param QuoteAddress $subject
+     * @param CustomerAddressInterface $result
+     * @return CustomerAddressInterface
      */
     public function afterExportCustomerAddress(
         QuoteAddress $subject,
@@ -45,6 +54,11 @@ class QuoteAddressCustomerAddressConversion
      *
      * Importing replaces the whole address, so an attribute the customer address has no value for is cleared on the
      * quote address. Otherwise the values of the address that was selected before would stay on the new one.
+     *
+     * @param QuoteAddress $subject
+     * @param QuoteAddress $result
+     * @param CustomerAddressInterface $address
+     * @return QuoteAddress
      */
     public function afterImportCustomerAddressData(
         QuoteAddress $subject,

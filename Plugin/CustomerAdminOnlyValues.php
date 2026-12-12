@@ -25,6 +25,15 @@ use Magento\Framework\Exception\NoSuchEntityException;
  */
 class CustomerAdminOnlyValues
 {
+    /**
+     * CustomerAdminOnlyValues constructor.
+     *
+     * @param CustomerAttributeProvider $attributes
+     * @param AdminOnlyAccess $access
+     * @param State $appState
+     * @param RequestInterface $request
+     * @param UserContextInterface $userContext
+     */
     public function __construct(
         private readonly CustomerAttributeProvider $attributes,
         private readonly AdminOnlyAccess $access,
@@ -35,8 +44,12 @@ class CustomerAdminOnlyValues
     }
 
     /**
-     * @param mixed ...$rest the password hash of CustomerRepositoryInterface::save()
-     * @return array<int, mixed>
+     * Keep the stored values of attributes only the admin may change.
+     *
+     * @param CustomerRepositoryInterface $subject
+     * @param CustomerInterface $customer
+     * @param mixed $rest the password hash of CustomerRepositoryInterface::save()
+     * @return array<int|string, mixed>
      */
     public function beforeSave(CustomerRepositoryInterface $subject, CustomerInterface $customer, mixed ...$rest): array
     {
@@ -62,6 +75,7 @@ class CustomerAdminOnlyValues
     /**
      * The admin-only attributes the customer being saved carries a value for (nothing to protect in the others).
      *
+     * @param CustomerInterface $customer
      * @return string[]
      */
     private function flaggedCodes(CustomerInterface $customer): array
@@ -75,6 +89,11 @@ class CustomerAdminOnlyValues
         return $codes;
     }
 
+    /**
+     * Get the current area code, empty without an area.
+     *
+     * @return string|null
+     */
     private function area(): ?string
     {
         try {
@@ -84,17 +103,32 @@ class CustomerAdminOnlyValues
         }
     }
 
+    /**
+     * Get the type of the current API user.
+     *
+     * @return int|null
+     */
     private function userType(): ?int
     {
         $type = $this->userContext->getUserType();
         return $type === null ? null : (int) $type;
     }
 
+    /**
+     * Get the full action name of the request.
+     *
+     * @return string
+     */
     private function action(): string
     {
         return method_exists($this->request, 'getFullActionName') ? (string) $this->request->getFullActionName() : '';
     }
 
+    /**
+     * Get the HTTP method of the request.
+     *
+     * @return string
+     */
     private function method(): string
     {
         return method_exists($this->request, 'getMethod') ? (string) $this->request->getMethod() : '';

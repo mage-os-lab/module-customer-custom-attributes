@@ -61,6 +61,8 @@ class EntityDefinitions
     ];
 
     /**
+     * Get the keys of the areas.
+     *
      * @return string[]
      */
     public function keys(): array
@@ -68,6 +70,12 @@ class EntityDefinitions
         return array_keys(self::DEFINITIONS);
     }
 
+    /**
+     * Whether the key is a known area.
+     *
+     * @param string|null $key
+     * @return bool
+     */
     public function isValidKey(?string $key): bool
     {
         return $key !== null && isset(self::DEFINITIONS[$key]);
@@ -75,6 +83,9 @@ class EntityDefinitions
 
     /**
      * Unknown or missing keys fall back to the customer area.
+     *
+     * @param string|null $key
+     * @return string
      */
     public function resolveKey(?string $key): string
     {
@@ -82,6 +93,9 @@ class EntityDefinitions
     }
 
     /**
+     * Get the definition of an area.
+     *
+     * @param string|null $key
      * @return array{eav_entity_type: string, label: string, plural_label: string, acl: string, menu: string, max_code_length: int, mandatory_forms: string[], optional_forms: array<string, string>}
      */
     public function get(?string $key): array
@@ -90,12 +104,13 @@ class EntityDefinitions
     }
 
     /**
-     * Admin forms an attribute always belongs to, merged with the forms the admin picked. Unknown form codes are
-     * dropped, so a tampered request cannot assign an attribute to arbitrary forms. The stored forms that this module does not
-     * offer (assigned by core or another module) are kept.
+     * Admin forms an attribute always belongs to, merged with the forms the admin picked.
      *
-     * @param string[] $selected
-     * @param string[] $stored the forms the attribute has now (empty for a new attribute)
+     * Unknown form codes are dropped, so a tampered request cannot assign an attribute to arbitrary forms. The stored forms that this module does not offer (assigned by core or another module) are kept.
+     *
+     * @param string|null $key
+     * @param array<mixed> $selected form codes as posted
+     * @param array<mixed> $stored the forms the attribute has now (empty for a new attribute)
      * @return string[]
      */
     public function resolveForms(?string $key, array $selected, array $stored = []): array

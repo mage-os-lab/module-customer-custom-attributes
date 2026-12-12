@@ -16,12 +16,20 @@ use Magento\Sales\Block\Adminhtml\Order\Create\Form\Address;
  */
 class AdminOrderCreateAddressFormValues
 {
+    /**
+     * AdminOrderCreateAddressFormValues constructor.
+     *
+     * @param AddressAttributeProvider $attributeProvider
+     */
     public function __construct(private readonly AddressAttributeProvider $attributeProvider)
     {
     }
 
     /**
-     * @param array<string, mixed> $result
+     * Fill the custom fields of the admin order create address forms.
+     *
+     * @param Address $subject
+     * @param array<string,mixed> $result
      * @return array<string, mixed>
      */
     public function afterGetFormValues(Address $subject, array $result): array

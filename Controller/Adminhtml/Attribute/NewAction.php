@@ -9,13 +9,15 @@ namespace MageOS\CustomerCustomAttributes\Controller\Adminhtml\Attribute;
 
 use MageOS\CustomerCustomAttributes\Controller\Adminhtml\Attribute;
 use Magento\Framework\App\Action\HttpGetActionInterface;
-use Magento\Framework\Controller\ResultFactory;
 
 /**
  * Empty attribute form. Values of a failed save are kept in the session and shown again.
  */
 class NewAction extends Attribute implements HttpGetActionInterface
 {
+    /**
+     * Show the page for a new attribute.
+     */
     public function execute()
     {
         $attribute = $this->createAttribute();
@@ -25,7 +27,7 @@ class NewAction extends Attribute implements HttpGetActionInterface
         }
         $this->coreRegistry->register(self::REGISTRY_KEY, $attribute);
 
-        $page = $this->resultFactory->create(ResultFactory::TYPE_PAGE);
+        $page = $this->createPage();
         return $this->preparePage($page, (string) __('New %1', $this->entityContext->getLabel()));
     }
 }

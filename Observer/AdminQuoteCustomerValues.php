@@ -21,12 +21,23 @@ use Magento\Quote\Model\Quote;
  */
 class AdminQuoteCustomerValues implements ObserverInterface
 {
+    /**
+     * AdminQuoteCustomerValues constructor.
+     *
+     * @param CustomerAttributeProvider $attributeProvider
+     * @param QuoteValueStorage $storage
+     */
     public function __construct(
         private readonly CustomerAttributeProvider $attributeProvider,
         private readonly QuoteValueStorage $storage
     ) {
     }
 
+    /**
+     * Copy the customer values to a quote created in the admin.
+     *
+     * @param Observer $observer
+     */
     public function execute(Observer $observer): void
     {
         $quote = $observer->getEvent()->getQuote();

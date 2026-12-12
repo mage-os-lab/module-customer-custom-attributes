@@ -5,12 +5,12 @@
 "Edit %1 ""%2""","Edit %1 ""%2"""
 "New %1","New %1"
 "Input Validation","Input Validation"
-None,None
+"None","None"
 "Letters (a-z, A-Z) or Numbers (0-9)","Letters (a-z, A-Z) or Numbers (0-9)"
 "Numbers (0-9)","Numbers (0-9)"
 "Letters (a-z, A-Z)","Letters (a-z, A-Z)"
-URL,URL
-Email,Email
+"URL","URL"
+"Email","Email"
 "Length Only","Length Only"
 "Minimum Text Length","Minimum Text Length"
 "Maximum Text Length","Maximum Text Length"
@@ -21,10 +21,10 @@ Email,Email
 "Display As","Display As"
 "Default (dropdown or list)","Default (dropdown or list)"
 "Radio buttons","Radio buttons"
-Checkboxes,Checkboxes
+"Checkboxes","Checkboxes"
 "Dropdown and Yes/No attributes can be shown as radio buttons, multiple select attributes as checkboxes. The saved values do not change.","Dropdown and Yes/No attributes can be shown as radio buttons, multiple select attributes as checkboxes. The saved values do not change."
 "Storefront Properties","Storefront Properties"
-Enabled,Enabled
+"Enabled","Enabled"
 "Sort Order","Sort Order"
 "Lower numbers are shown first.","Lower numbers are shown first."
 "Show in Forms","Show in Forms"
@@ -41,28 +41,28 @@ Enabled,Enabled
 "Used internally. Lowercase letters, digits and underscores only, starting with a letter, at most %1 characters. Cannot be changed later.","Used internally. Lowercase letters, digits and underscores only, starting with a letter, at most %1 characters. Cannot be changed later."
 "Use Default (Yes)","Use Default (Yes)"
 "Use Default (No)","Use Default (No)"
-Yes,Yes
-No,No
+"Yes","Yes"
+"No","No"
 "Values Required","Values Required"
 "Default Value","Default Value"
 "Use Default","Use Default"
 "Leave empty to use the default of the Properties tab.","Leave empty to use the default of the Properties tab."
 "Attribute Information","Attribute Information"
-Properties,Properties
+"Properties","Properties"
 "Manage Labels","Manage Labels"
-Websites,Websites
+"Websites","Websites"
 "Attribute Code","Attribute Code"
 "Default Label","Default Label"
-Required,Required
-Enable,Enable
-Disable,Disable
-Delete,Delete
+"Required","Required"
+"Enable","Enable"
+"Disable","Disable"
+"Delete","Delete"
 "Delete the selected attributes? Orders keep their values. This cannot be undone.","Delete the selected attributes? Orders keep their values. This cannot be undone."
-Customer,Customer
+"Customer","Customer"
 "Customer Address","Customer Address"
 "%1 attribute(s) were skipped (not found, not editable or an error).","%1 attribute(s) were skipped (not found, not editable or an error)."
 "Please select attributes.","Please select attributes."
-Stores,Stores
+"Stores","Stores"
 "This attribute no longer exists or cannot be deleted.","This attribute no longer exists or cannot be deleted."
 "You deleted the attribute.","You deleted the attribute."
 "We can't delete the attribute right now.","We can't delete the attribute right now."
@@ -81,11 +81,11 @@ Stores,Stores
 "This relation no longer exists.","This relation no longer exists."
 "Edit Relation","Edit Relation"
 "New Relation","New Relation"
-message,message
+"message","message"
 "You saved the relation.","You saved the relation."
 "We can't save the relation right now.","We can't save the relation right now."
-label,label
-plural_label,plural_label
+"label","label"
+"plural_label","plural_label"
 "Please select a valid input type.","Please select a valid input type."
 "An attribute with the code ""%1"" already exists.","An attribute with the code ""%1"" already exists."
 "The default label is required.","The default label is required."
@@ -97,17 +97,17 @@ plural_label,plural_label
 "The attribute ""%1"" is required and in the address book form, but not in the Hyvä Checkout address forms. Magento checks every required attribute of the address book form at the checkout, so no order can be placed until you add the attribute to ""Checkout Address Forms"" or make it optional.","The attribute ""%1"" is required and in the address book form, but not in the Hyvä Checkout address forms. Magento checks every required attribute of the address book form at the checkout, so no order can be placed until you add the attribute to ""Checkout Address Forms"" or make it optional."
 "Billing Address","Billing Address"
 "Shipping Address","Shipping Address"
-billing,billing
-shipping,shipping
+"billing","billing"
+"shipping","shipping"
 "Your saved %1 address needs the field %2. Please edit the address in My Account > Address Book, or choose another address.","Your saved %1 address needs the field %2. Please edit the address in My Account > Address Book, or choose another address."
 "Your saved %1 address has some required fields missing. Please edit the address in My Account > Address Book, or choose another address.","Your saved %1 address has some required fields missing. Please edit the address in My Account > Address Book, or choose another address."
-pattern_message,pattern_message
+"pattern_message","pattern_message"
 "Your saved address needs the field %1.","Your saved address needs the field %1."
 "Your saved address has some required fields missing.","Your saved address has some required fields missing."
 "Click here to edit it","Click here to edit it"
-Back,Back
+"Back","Back"
 "Save Relation","Save Relation"
-Name,Name
+"Name","Name"
 "Relation For","Relation For"
 "Customer Address Attributes","Customer Address Attributes"
 "Customer Attributes","Customer Attributes"
@@ -118,11 +118,11 @@ Name,Name
 "Add Rule","Add Rule"
 "Delete this relation? The attributes become visible again.","Delete this relation? The attributes become visible again."
 "Please select","Please select"
-Remove,Remove
+"Remove","Remove"
 "Add New Relation","Add New Relation"
 "A relation shows attributes only when another attribute has a chosen option, for example ""Company VAT number"" only when ""Customer type"" is ""Business"".","A relation shows attributes only when another attribute has a chosen option, for example ""Company VAT number"" only when ""Customer type"" is ""Business""."
-For,For
-Rules,Rules
+"For","For"
+"Rules","Rules"
 "No relations yet.","No relations yet."
 "The attribute ""%1"" is required and in the Hyvä Checkout address forms, but not in the address book form. A saved address without a value for it cannot be completed in the customer account: the customer has to type a new address at the checkout. Add it to ""Address Book (Customer Account)"" so that customers can complete their saved addresses.","The attribute ""%1"" is required and in the Hyvä Checkout address forms, but not in the address book form. A saved address without a value for it cannot be completed in the customer account: the customer has to type a new address at the checkout. Add it to ""Address Book (Customer Account)"" so that customers can complete their saved addresses."
 "Choose ""New Address"" and type the address again to fill it in.","Choose ""New Address"" and type the address again to fill it in."
@@ -136,40 +136,109 @@ Rules,Rules
 "Shown in","Shown in"
 "Admin only","Admin only"
 "+%1 other","+%1 other"
-An attribute the customer cannot change cannot be required in the registration or account forms.,An attribute the customer cannot change cannot be required in the registration or account forms.
+"An attribute the customer cannot change cannot be required in the registration or account forms.","An attribute the customer cannot change cannot be required in the registration or account forms."
 "Fill an empty field with the logged-in customer's saved value. Values typed in the checkout are kept on the order only, unless ""Also Save to Customer Account"" is on.","Fill an empty field with the logged-in customer's saved value. Values typed in the checkout are kept on the order only, unless ""Also Save to Customer Account"" is on."
 "For internal values (a price level, an ERP id). A value sent by the customer is ignored: in the registration and account forms, in the API with a customer token or without a token. The field is never shown to the customer. The admin, integrations and imports can still change it. It cannot be required in the registration or account forms.","For internal values (a price level, an ERP id). A value sent by the customer is ignored: in the registration and account forms, in the API with a customer token or without a token. The field is never shown to the customer. The admin, integrations and imports can still change it. It cannot be required in the registration or account forms."
 "Keep the customer's value on every order (one row per order and value, shown in the admin order view). Switch it off for internal values that do not belong to the order history. Rows of orders already placed are not removed. A required attribute in the checkout is still checked.","Keep the customer's value on every order (one row per order and value, shown in the admin order view). Switch it off for internal values that do not belong to the order history. Rows of orders already placed are not removed. A required attribute in the checkout is still checked."
-Label,Label
-Options,Options
+"Label","Label"
+"Options","Options"
 "The code of these attributes is reserved (it is also a field of the customer, the cart or the order): %1. Their value can be mixed up with that field. Create the attribute again with another code.","The code of these attributes is reserved (it is also a field of the customer, the cart or the order): %1. Their value can be mixed up with that field. Create the attribute again with another code."
-These options come from a source model written by a developer (%1) and cannot be changed here.,These options come from a source model written by a developer (%1) and cannot be changed here.
-Value,Value
+"These options come from a source model written by a developer (%1) and cannot be changed here.","These options come from a source model written by a developer (%1) and cannot be changed here."
+"Value","Value"
 "When a logged-in customer places an order, copy the value typed in the checkout to the customer account. An empty value never erases the stored one. Not for guests. Cannot be combined with ""Customer Cannot Change This Value"".","When a logged-in customer places an order, copy the value typed in the checkout to the customer account. An empty value never erases the stored one. Not for guests. Cannot be combined with ""Customer Cannot Change This Value""."
-An attribute the customer cannot change cannot be saved to the customer account from the checkout.,An attribute the customer cannot change cannot be saved to the customer account from the checkout.
-Also Save to Customer Account needs the attribute in Hyvä Checkout (Show in Forms).,Also Save to Customer Account needs the attribute in Hyvä Checkout (Show in Forms).
-An attribute the customer cannot change is an internal value: it cannot be shown in the order email.,An attribute the customer cannot change is an internal value: it cannot be shown in the order email.
-Show in Emails needs Save on Orders: the email shows the values saved on the order.,Show in Emails needs Save on Orders: the email shows the values saved on the order.
-Customer Attributes (Additional Information),Customer Attributes (Additional Information)
-Add the Section Automatically,Add the Section Automatically
+"An attribute the customer cannot change cannot be saved to the customer account from the checkout.","An attribute the customer cannot change cannot be saved to the customer account from the checkout."
+"Also Save to Customer Account needs the attribute in Hyvä Checkout (Show in Forms).","Also Save to Customer Account needs the attribute in Hyvä Checkout (Show in Forms)."
+"An attribute the customer cannot change is an internal value: it cannot be shown in the order email.","An attribute the customer cannot change is an internal value: it cannot be shown in the order email."
+"Show in Emails needs Save on Orders: the email shows the values saved on the order.","Show in Emails needs Save on Orders: the email shows the values saved on the order."
+"Customer Attributes (Additional Information)","Customer Attributes (Additional Information)"
+"Add the Section Automatically","Add the Section Automatically"
 "List the customer's value in the ""Additional Information"" section of these order emails, below the payment and shipping method. Select none to keep it out of the emails. Needs Save on Orders. Not for internal values: it cannot be combined with ""Customer Cannot Change This Value"". Hold Ctrl or Cmd to select several.","List the customer's value in the ""Additional Information"" section of these order emails, below the payment and shipping method. Select none to keep it out of the emails. Needs Save on Orders. Not for internal values: it cannot be combined with ""Customer Cannot Change This Value"". Hold Ctrl or Cmd to select several."
-New Order,New Order
-Invoice,Invoice
-Shipment,Shipment
-Credit Memo,Credit Memo
+"New Order","New Order"
+"Invoice","Invoice"
+"Shipment","Shipment"
+"Credit Memo","Credit Memo"
 "These attributes are required, but customers cannot fill them in (not in the registration or account edit form, or the customer cannot change them): %1. Magento checks every required attribute when a customer is saved, so registrations or account saves of customers without a value fail. Open an attribute to see which form is missing, or make it optional.","These attributes are required, but customers cannot fill them in (not in the registration or account edit form, or the customer cannot change them): %1. Magento checks every required attribute when a customer is saved, so registrations or account saves of customers without a value fail. Open an attribute to see which form is missing, or make it optional."
-Customer Grid,Customer Grid
-Add to Customer Grid,Add to Customer Grid
-Make the attribute available as a column of the customer grid (Customers > All Customers). After a change the customer grid index must be rebuilt (bin/magento indexer:reindex customer_grid). The settings below need this one.,Make the attribute available as a column of the customer grid (Customers > All Customers). After a change the customer grid index must be rebuilt (bin/magento indexer:reindex customer_grid). The settings below need this one.
-Show Column by Default,Show Column by Default
-Show the column without choosing it in the Columns menu of the grid.,Show the column without choosing it in the Columns menu of the grid.
-Use in Grid Filters,Use in Grid Filters
-Offer the attribute in the Filters of the grid.,Offer the attribute in the Filters of the grid.
-Use in Grid Keyword Search,Use in Grid Keyword Search
-Find customers by this value with the keyword search of the grid.,Find customers by this value with the keyword search of the grid.
-%1 (not supported),%1 (not supported)
+"Customer Grid","Customer Grid"
+"Add to Customer Grid","Add to Customer Grid"
+"Make the attribute available as a column of the customer grid (Customers > All Customers). After a change the customer grid index must be rebuilt (bin/magento indexer:reindex customer_grid). The settings below need this one.","Make the attribute available as a column of the customer grid (Customers > All Customers). After a change the customer grid index must be rebuilt (bin/magento indexer:reindex customer_grid). The settings below need this one."
+"Show Column by Default","Show Column by Default"
+"Show the column without choosing it in the Columns menu of the grid.","Show the column without choosing it in the Columns menu of the grid."
+"Use in Grid Filters","Use in Grid Filters"
+"Offer the attribute in the Filters of the grid.","Offer the attribute in the Filters of the grid."
+"Use in Grid Keyword Search","Use in Grid Keyword Search"
+"Find customers by this value with the keyword search of the grid.","Find customers by this value with the keyword search of the grid."
+"%1 (not supported)","%1 (not supported)"
 "This input type comes from another module and is not supported here. Saving keeps it: the labels, the forms and the other settings can be changed, but no default value, validation or options. Convert the attribute to a supported type with a data patch (for example a multiple select), or delete it.","This input type comes from another module and is not supported here. Saving keeps it: the labels, the forms and the other settings can be changed, but no default value, validation or options. Convert the attribute to a supported type with a data patch (for example a multiple select), or delete it."
 "The attribute ""%1"" is required, but customers cannot fill it in (it is not in the registration and account edit forms, or the customer cannot change it). Magento checks every required attribute when a customer is saved: registrations, and account saves of customers without a value, fail. Make it optional, or show it in those forms.","The attribute ""%1"" is required, but customers cannot fill it in (it is not in the registration and account edit forms, or the customer cannot change it). Magento checks every required attribute when a customer is saved: registrations, and account saves of customers without a value, fail. Make it optional, or show it in those forms."
 "The attribute ""%1"" is required, but not in the registration form. Magento checks every required attribute when a customer is saved, so new customers cannot register. Add it to ""Customer Registration"" or make it optional.","The attribute ""%1"" is required, but not in the registration form. Magento checks every required attribute when a customer is saved, so new customers cannot register. Add it to ""Customer Registration"" or make it optional."
 "The attribute ""%1"" is required, but not in the account edit form. Magento checks every required attribute when a customer is saved, so a customer without a value cannot save the account. Add it to ""Customer Account Edit"" or make it optional.","The attribute ""%1"" is required, but not in the account edit form. Magento checks every required attribute when a customer is saved, so a customer without a value cannot save the account. Add it to ""Customer Account Edit"" or make it optional."
 "Put the ""Additional Information"" section (the customer attributes set to ""Show in Emails"") into the new order, invoice, shipment and credit memo emails, below the payment and shipping method. Choose No to place it yourself in the templates you want: <code>&#123;&#123;var mageos_additional_information_html|raw&#125;&#125;</code>","Put the ""Additional Information"" section (the customer attributes set to ""Show in Emails"") into the new order, invoice, shipment and credit memo emails, below the payment and shipping method. Choose No to place it yourself in the templates you want: <code>&#123;&#123;var mageos_additional_information_html|raw&#125;&#125;</code>"
+"Edit","Edit"
+"Ship Here","Ship Here"
+"VAT","VAT"
+"Attribute code is required.","Attribute code is required."
+"Attribute code may only contain lowercase letters, digits and underscores, and must start with a letter.","Attribute code may only contain lowercase letters, digits and underscores, and must start with a letter."
+"Rule %1: ""%2"" is shown in ""%3"", but its parent ""%4"" is not, so ""%2"" stays hidden there.","Rule %1: ""%2"" is shown in ""%3"", but its parent ""%4"" is not, so ""%2"" stays hidden there."
+"""%1"" is a required value.","""%1"" is a required value."
+"""%1"" length must be equal or greater than %2 characters.","""%1"" length must be equal or greater than %2 characters."
+"""%1"" length must be equal or less than %2 characters.","""%1"" length must be equal or less than %2 characters."
+"""%1"" contains non-numeric characters.","""%1"" contains non-numeric characters."
+"""%1"" contains non-alphabetic characters.","""%1"" contains non-alphabetic characters."
+"""%1"" contains non-alphanumeric characters.","""%1"" contains non-alphanumeric characters."
+"""%1"" is not a valid email address.","""%1"" is not a valid email address."
+"""%1"" is not a valid URL.","""%1"" is not a valid URL."
+"""%1"" is not a valid date.","""%1"" is not a valid date."
+"""%1"" must be a date on or after %2.","""%1"" must be a date on or after %2."
+"""%1"" must be a date on or before %2.","""%1"" must be a date on or before %2."
+"""%1"" has an invalid value.","""%1"" has an invalid value."
+"Above Shipping Address","Above Shipping Address"
+"Below Shipping Address","Below Shipping Address"
+"Above Shipping Methods","Above Shipping Methods"
+"Below Shipping Methods","Below Shipping Methods"
+"Above Payment Method","Above Payment Method"
+"Below Payment Method","Below Payment Method"
+"Order Summary","Order Summary"
+"Text Field","Text Field"
+"Text Area","Text Area"
+"Date","Date"
+"Yes/No","Yes/No"
+"Dropdown","Dropdown"
+"Multiple Select","Multiple Select"
+"Customer Attribute","Customer Attribute"
+"Customer Registration","Customer Registration"
+"Customer Account Edit","Customer Account Edit"
+"Admin Order Create (Account Information)","Admin Order Create (Account Information)"
+"Hyvä Checkout (own section, values kept on the order only)","Hyvä Checkout (own section, values kept on the order only)"
+"Customer Address Attribute","Customer Address Attribute"
+"Registration Address Form","Registration Address Form"
+"Address Book (Customer Account)","Address Book (Customer Account)"
+"Checkout Address Forms (Hyvä Checkout and Luma)","Checkout Address Forms (Hyvä Checkout and Luma)"
+"Address Text (checkout cards, account, order pages, emails, admin views)","Address Text (checkout cards, account, order pages, emails, admin views)"
+"Only numbers (0-9) are allowed.","Only numbers (0-9) are allowed."
+"Only letters (a-z, A-Z) are allowed.","Only letters (a-z, A-Z) are allowed."
+"Only letters (a-z, A-Z) and numbers (0-9) are allowed.","Only letters (a-z, A-Z) and numbers (0-9) are allowed."
+"Please enter a name for the relation.","Please enter a name for the relation."
+"Please select what the relation is for.","Please select what the relation is for."
+"Please add at least one rule.","Please add at least one rule."
+"Rule %1: the parent attribute is not valid. Only dropdown, multiple select and yes/no attributes can be parents.","Rule %1: the parent attribute is not valid. Only dropdown, multiple select and yes/no attributes can be parents."
+"Rule %1: the option is not an option of the parent attribute.","Rule %1: the option is not an option of the parent attribute."
+"Rule %1: the dependent attribute is not valid.","Rule %1: the dependent attribute is not valid."
+"Rule %1: an attribute cannot depend on itself.","Rule %1: an attribute cannot depend on itself."
+"Rule %1 is a duplicate of an earlier rule.","Rule %1 is a duplicate of an earlier rule."
+"The rules form a circle: an attribute would depend on itself through other attributes (%1).","The rules form a circle: an attribute would depend on itself through other attributes (%1)."
+"Invalid input validation.","Invalid input validation."
+"Minimum text length cannot be greater than the maximum text length.","Minimum text length cannot be greater than the maximum text length."
+"Invalid display type for this input type.","Invalid display type for this input type."
+"Minimum date cannot be later than the maximum date.","Minimum date cannot be later than the maximum date."
+"Invalid checkout position.","Invalid checkout position."
+"The checkout sort order must be a whole number.","The checkout sort order must be a whole number."
+"Attribute code must not be longer than %1 characters.","Attribute code must not be longer than %1 characters."
+"""%1"" is reserved and cannot be used as an attribute code.","""%1"" is reserved and cannot be used as an attribute code."
+"""Enabled"" of website %1 must be Use Default, Yes or No.","""Enabled"" of website %1 must be Use Default, Yes or No."
+"""Required"" of website %1 must be Use Default, Yes or No.","""Required"" of website %1 must be Use Default, Yes or No."
+"The default value of website %1 must be Yes or No.","The default value of website %1 must be Yes or No."
+"The default value of website %1 is longer than %2 characters.","The default value of website %1 is longer than %2 characters."
+"Minimum text length must be a whole number, zero or greater.","Minimum text length must be a whole number, zero or greater."
+"Maximum text length must be a whole number, zero or greater.","Maximum text length must be a whole number, zero or greater."
+"Minimum date must be a date in the format YYYY-MM-DD.","Minimum date must be a date in the format YYYY-MM-DD."
+"Maximum date must be a date in the format YYYY-MM-DD.","Maximum date must be a date in the format YYYY-MM-DD."

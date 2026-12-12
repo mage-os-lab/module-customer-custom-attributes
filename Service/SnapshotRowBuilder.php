@@ -15,12 +15,23 @@ namespace MageOS\CustomerCustomAttributes\Service;
  */
 class SnapshotRowBuilder
 {
+    /**
+     * SnapshotRowBuilder constructor.
+     *
+     * @param ValueLabelResolver $labelResolver
+     */
     public function __construct(private readonly ValueLabelResolver $labelResolver)
     {
     }
 
     /**
-     * @param array<string, string> $optionLabels option value => label
+     * Build one value row as it is stored with an order.
+     *
+     * @param string $attributeCode
+     * @param string|null $attributeLabel
+     * @param string $inputType
+     * @param string|null $value
+     * @param array<string,string> $optionLabels option value => label
      * @return array{attribute_code: string, attribute_label: string, input_type: string, value: ?string, value_label: ?string}
      */
     public function build(

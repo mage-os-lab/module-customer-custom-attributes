@@ -12,6 +12,7 @@ use PHPUnit\Framework\TestCase;
 
 class VisibilityResolverTest extends TestCase
 {
+    /** @var VisibilityResolver */
     private VisibilityResolver $resolver;
 
     protected function setUp(): void
@@ -99,11 +100,11 @@ class VisibilityResolverTest extends TestCase
     public function testRestrictionsForGroupTellOnlyWhatAppliesToTheGroup(): void
     {
         $restrictions = ['wholesale_id' => [2, 3], 'vip' => [4], 'open' => []];
-        self::assertSame(['wholesale_id' => [], 'vip' => [-1], 'open' => []], VisibilityResolver::restrictionsForGroup($restrictions, 2));
-        self::assertSame(['wholesale_id' => [-1], 'vip' => [-1], 'open' => []], VisibilityResolver::restrictionsForGroup($restrictions, null));
+        self::assertSame(['wholesale_id' => [], 'vip' => [-1], 'open' => []], $this->resolver->restrictionsForGroup($restrictions, 2));
+        self::assertSame(['wholesale_id' => [-1], 'vip' => [-1], 'open' => []], $this->resolver->restrictionsForGroup($restrictions, null));
         // the browser rule: allowed when the list is empty or contains the group
         $groupId = 2;
-        foreach (VisibilityResolver::restrictionsForGroup($restrictions, $groupId) as $code => $groups) {
+        foreach ($this->resolver->restrictionsForGroup($restrictions, $groupId) as $code => $groups) {
             self::assertSame($code !== 'vip', $groups === [] || in_array($groupId, $groups, true), $code);
         }
     }

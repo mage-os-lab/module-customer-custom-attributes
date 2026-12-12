@@ -21,6 +21,7 @@ use PHPUnit\Framework\TestCase;
 
 class EavBackendRequiredForHiddenAttributeTest extends TestCase
 {
+    /** @var DataObject */
     private DataObject $resourceAttribute;
 
     /**
@@ -39,7 +40,8 @@ class EavBackendRequiredForHiddenAttributeTest extends TestCase
             $customerAttributes,
             $this->createStub(AddressAttributeProvider::class),
             $visibility,
-            new ValueNormalizer()
+            new ValueNormalizer(),
+            new \MageOS\CustomerCustomAttributes\Model\Attribute\RequiredFlag()
         );
     }
 
@@ -140,7 +142,7 @@ class EavBackendRequiredForHiddenAttributeTest extends TestCase
         try {
             $this->plugin([])->aroundIsValid(
                 $this->createStub(Backend::class),
-                fn () => throw new \RuntimeException('core failed'),
+                $this->failing(new \RuntimeException('core failed')),
                 $customer
             );
             self::fail('the exception is passed on');
@@ -157,5 +159,12 @@ class EavBackendRequiredForHiddenAttributeTest extends TestCase
             return true;
         }, new DataObject());
         self::assertTrue($called);
+    }
+
+    private function failing(\Throwable $error): \Closure
+    {
+        return static function () use ($error): never {
+            throw $error;
+        };
     }
 }

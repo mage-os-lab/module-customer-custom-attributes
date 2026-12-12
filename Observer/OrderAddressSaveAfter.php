@@ -22,6 +22,14 @@ use Magento\Sales\Model\Order\Address;
  */
 class OrderAddressSaveAfter implements ObserverInterface
 {
+    /**
+     * OrderAddressSaveAfter constructor.
+     *
+     * @param AddressAttributeProvider $attributeProvider
+     * @param SnapshotRowBuilder $rowBuilder
+     * @param OrderAddressValueStorage $storage
+     * @param \MageOS\CustomerCustomAttributes\Model\OptionLabels $optionLabels
+     */
     public function __construct(
         private readonly AddressAttributeProvider $attributeProvider,
         private readonly SnapshotRowBuilder $rowBuilder,
@@ -30,6 +38,11 @@ class OrderAddressSaveAfter implements ObserverInterface
     ) {
     }
 
+    /**
+     * Store the values of a new order address.
+     *
+     * @param Observer $observer
+     */
     public function execute(Observer $observer): void
     {
         $address = $observer->getEvent()->getAddress();

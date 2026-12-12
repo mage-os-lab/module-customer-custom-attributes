@@ -28,7 +28,11 @@ class CheckoutSections
     private const HYVA_CHECKOUT_MODULE = 'MageOS_CustomerCustomAttributesHyvaCheckout';
 
     /**
-     * @param array<string, CheckoutSectionsSourceInterface> $sources
+     * CheckoutSections constructor.
+     *
+     * @param State $appState
+     * @param ModuleManager $moduleManager
+     * @param array<string,mixed> $sources CheckoutSectionsSourceInterface objects from etc/di.xml; anything else is ignored
      */
     public function __construct(
         private readonly State $appState,
@@ -37,6 +41,12 @@ class CheckoutSections
     ) {
     }
 
+    /**
+     * Whether the order of this quote comes from a checkout with customer attribute sections.
+     *
+     * @param Quote $quote
+     * @return bool
+     */
     public function hasSections(Quote $quote): bool
     {
         if ($this->isStorefront() && $this->moduleManager->isEnabled(self::HYVA_CHECKOUT_MODULE)) {
@@ -50,6 +60,11 @@ class CheckoutSections
         return false;
     }
 
+    /**
+     * Whether the current area is the storefront.
+     *
+     * @return bool
+     */
     private function isStorefront(): bool
     {
         try {

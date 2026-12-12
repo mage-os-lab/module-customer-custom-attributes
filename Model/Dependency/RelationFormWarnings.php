@@ -16,6 +16,14 @@ use Magento\Framework\App\ResourceConnection;
  */
 class RelationFormWarnings
 {
+    /**
+     * RelationFormWarnings constructor.
+     *
+     * @param Finder $finder
+     * @param RelationAttributes $attributes
+     * @param EntityDefinitions $definitions
+     * @param ResourceConnection $resource
+     */
     public function __construct(
         private readonly Finder $finder,
         private readonly RelationAttributes $attributes,
@@ -25,7 +33,10 @@ class RelationFormWarnings
     }
 
     /**
-     * @param list<array{parent: string, option: string, dependent: string}> $rules
+     * Get the warnings for rules whose parent is missing from a form of the dependent.
+     *
+     * @param string $entity
+     * @param list<array{parent:string,option:string,dependent:string}> $rules
      * @return string[]
      */
     public function forRules(string $entity, array $rules): array

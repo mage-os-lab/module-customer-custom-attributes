@@ -21,10 +21,13 @@ class AddressTextBuilder
     public const FORMAT_ONELINE = 'oneline';
 
     /**
-     * The output format for an address format: its own code for pdf and oneline, html for the html code and for every other
-     * format that escapes HTML (an HTML template with its own code, such as the address formats of Hyvä Checkout), text otherwise.
+     * The output format for an address format: its own code for pdf and oneline, html for the html code and for every other format that escapes HTML (an HTML template with its own code, such as the address formats of Hyvä Checkout), text otherwise.
+     *
+     * @param string $code
+     * @param bool $escapeHtml
+     * @return string
      */
-    public static function formatFor(string $code, bool $escapeHtml): string
+    public function formatFor(string $code, bool $escapeHtml): string
     {
         if (in_array($code, [self::FORMAT_HTML, self::FORMAT_PDF, self::FORMAT_ONELINE], true)) {
             return $code;
@@ -33,7 +36,10 @@ class AddressTextBuilder
     }
 
     /**
-     * @param array<int, array{label: string, value: string}> $entries
+     * Build the text to append to a rendered address.
+     *
+     * @param string $format
+     * @param array<int,array{label:string,value:string}> $entries
      * @param string $existing the address text already rendered, used to join the new lines cleanly
      * @return string text to append to $existing, empty when there is nothing to add
      */
@@ -61,7 +67,11 @@ class AddressTextBuilder
     }
 
     /**
-     * @param array<int, array{0: string, 1: string}> $lines
+     * Build the lines of an HTML address.
+     *
+     * @param array<int,array{0:string,1:string}> $lines
+     * @param string $existing
+     * @return string
      */
     private function html(array $lines, string $existing): string
     {
@@ -74,7 +84,11 @@ class AddressTextBuilder
     }
 
     /**
-     * @param array<int, array{0: string, 1: string}> $lines
+     * Build the lines of a plain text address.
+     *
+     * @param array<int,array{0:string,1:string}> $lines
+     * @param string $existing
+     * @return string
      */
     private function text(array $lines, string $existing): string
     {
@@ -89,7 +103,9 @@ class AddressTextBuilder
     /**
      * The pdf format separates lines with "|", so a "|" inside a value must not survive.
      *
-     * @param array<int, array{0: string, 1: string}> $lines
+     * @param array<int,array{0:string,1:string}> $lines
+     * @param string $existing
+     * @return string
      */
     private function pdf(array $lines, string $existing): string
     {
@@ -102,7 +118,10 @@ class AddressTextBuilder
     }
 
     /**
-     * @param array<int, array{0: string, 1: string}> $lines
+     * Build the parts of a one-line address.
+     *
+     * @param array<int,array{0:string,1:string}> $lines
+     * @return string
      */
     private function oneline(array $lines): string
     {
@@ -113,14 +132,29 @@ class AddressTextBuilder
         return ', ' . implode(', ', $out);
     }
 
+    /**
+     * Turn a text with line breaks into one line.
+     *
+     * @param string $text
+     * @param string $remove
+     * @return string
+     */
     private function flatten(string $text, string $remove = ''): string
     {
         $text = preg_replace('/\s*[\r\n]+\s*/', ' ', $text) ?? $text;
         return $remove === '' ? $text : str_replace($remove, ' ', $text);
     }
 
+    /**
+     * Escape a text for HTML.
+     *
+     * @param string $text
+     * @return string
+     */
     private function escape(string $text): string
     {
+        // Magento-free class (unit tests run without Magento): the framework escaper is not available here
+        // phpcs:ignore Magento2.Functions.DiscouragedFunction
         return htmlspecialchars($text, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
     }
 }

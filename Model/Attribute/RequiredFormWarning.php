@@ -24,6 +24,15 @@ use Magento\Framework\Message\ManagerInterface;
  */
 class RequiredFormWarning
 {
+    /**
+     * RequiredFormWarning constructor.
+     *
+     * @param RequiredAddressFormCheck $check
+     * @param AttributeWebsiteStorage $websiteStorage
+     * @param ManagerInterface $messageManager
+     * @param RequiredCustomerFormCheck $customerCheck
+     * @param AdminOnlyAccess $adminOnly
+     */
     public function __construct(
         private readonly RequiredAddressFormCheck $check,
         private readonly AttributeWebsiteStorage $websiteStorage,
@@ -33,6 +42,12 @@ class RequiredFormWarning
     ) {
     }
 
+    /**
+     * Warn when a required attribute cannot be filled in on the storefront.
+     *
+     * @param Attribute $attribute
+     * @param string $entityKey
+     */
     public function warn(Attribute $attribute, string $entityKey): void
     {
         if (!$attribute->getId()) {
@@ -68,6 +83,11 @@ class RequiredFormWarning
         ));
     }
 
+    /**
+     * Warn about a required customer attribute that is missing from the account forms.
+     *
+     * @param Attribute $attribute
+     */
     private function warnCustomer(Attribute $attribute): void
     {
         $required = $this->check->isRequiredAnywhere(
@@ -79,7 +99,7 @@ class RequiredFormWarning
             array_map('strval', (array) $attribute->getUsedInForms()),
             $this->adminOnly->isAdminOnly((array) $attribute->getValidateRules())
         );
-        $message = self::customerMessage($missing);
+        $message = $this->customerMessage($missing);
         if ($message === null) {
             return;
         }
@@ -93,7 +113,7 @@ class RequiredFormWarning
      *
      * @param string[] $missing codes from RequiredCustomerFormCheck::missingForms()
      */
-    public static function customerMessage(array $missing): ?string
+    public function customerMessage(array $missing): ?string
     {
         $registration = in_array(RequiredCustomerFormCheck::REGISTRATION_FORM, $missing, true);
         $edit = in_array(RequiredCustomerFormCheck::ACCOUNT_EDIT_FORM, $missing, true);

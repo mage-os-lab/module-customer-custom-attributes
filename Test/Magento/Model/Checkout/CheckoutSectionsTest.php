@@ -19,7 +19,7 @@ use PHPUnit\Framework\TestCase;
 class CheckoutSectionsTest extends TestCase
 {
     /**
-     * @param array<string, mixed> $sources
+     * @param array<string,mixed> $sources
      */
     private function sections(?string $area, bool $companionOn, array $sources = []): CheckoutSections
     {

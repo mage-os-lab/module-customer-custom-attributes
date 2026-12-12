@@ -43,7 +43,7 @@ class FormProcessorDeveloperOptionsTest extends TestCase
 
         return new FormProcessor(
             new InputTypeMap(),
-            new ValidateRulesBuilder(),
+            new ValidateRulesBuilder(new \MageOS\CustomerCustomAttributes\Service\EmailTypes(), new \MageOS\CustomerCustomAttributes\Service\CheckoutPositions()),
             new AttributeCodeValidator(),
             $this->createStub(ReservedCodeProvider::class),
             $this->createStub(EavConfig::class),
@@ -51,7 +51,8 @@ class FormProcessorDeveloperOptionsTest extends TestCase
             $filter,
             $optionFactory,
             new AdminOnlyAccess(),
-            new SettingConflicts()
+            new SettingConflicts(),
+            new \MageOS\CustomerCustomAttributes\Service\OptionKeyGuard()
         );
     }
 

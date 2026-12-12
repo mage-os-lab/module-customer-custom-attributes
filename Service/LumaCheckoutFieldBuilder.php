@@ -33,7 +33,9 @@ class LumaCheckoutFieldBuilder
     private const DATE_FORMAT = 'y-MM-dd';
 
     /**
-     * @param array<int, array<string, mixed>> $fields storefront fields (code, label, input, required, display, options, value, attributes)
+     * Build the Luma checkout components of the fields.
+     *
+     * @param array<int,array<string,mixed>> $fields storefront fields (code, label, input, required, display, options, value, attributes)
      * @param string $addressScope "shippingAddress", or the dataScopePrefix of a billing address form
      * @param string $noneLabel the empty choice of optional radio buttons (translated by the caller)
      * @param string $caption the empty choice of a dropdown (translated by the caller)
@@ -44,8 +46,7 @@ class LumaCheckoutFieldBuilder
         string $addressScope,
         string $noneLabel = 'None',
         string $caption = 'Please select'
-    ): array
-    {
+    ): array {
         $scope = $addressScope . '.custom_attributes';
         $components = [];
         foreach (array_values($fields) as $index => $field) {
@@ -106,7 +107,7 @@ class LumaCheckoutFieldBuilder
     /**
      * Label and option labels per attribute code, for printing the values of an address ("Label: value").
      *
-     * @param array<int, array<string, mixed>> $fields storefront fields
+     * @param array<int,array<string,mixed>> $fields storefront fields
      * @return array<string, array{label: string, multiple: bool, options: array<int, array{value: string, label: string}>}>
      */
     public function describe(array $fields): array
@@ -124,6 +125,10 @@ class LumaCheckoutFieldBuilder
 
     /**
      * Client-side rules from the native field attributes; the server checks the same rules again when the order is placed.
+     *
+     * @param array<string,mixed> $attributes
+     * @param bool $required
+     * @return array<string, bool|int|string>
      */
     private function validation(array $attributes, bool $required): array
     {
@@ -150,6 +155,12 @@ class LumaCheckoutFieldBuilder
         return $rules;
     }
 
+    /**
+     * Get the options in the form the components expect.
+     *
+     * @param array<string,mixed> $field
+     * @return list<array{value: string, label: string}>
+     */
     private function options(array $field): array
     {
         $options = [];
@@ -159,6 +170,12 @@ class LumaCheckoutFieldBuilder
         return $options;
     }
 
+    /**
+     * Get the value in the type the component expects.
+     *
+     * @param array<string,mixed> $field
+     * @return string|list<string>
+     */
     private function value(array $field): string|array
     {
         $value = $field['value'] ?? '';

@@ -24,11 +24,19 @@ class RuleProvider implements ResetAfterRequestInterface
     /** @var array<string, array<string, int[]>> */
     private array $groups = [];
 
+    /**
+     * RuleProvider constructor.
+     *
+     * @param ResourceConnection $resource
+     */
     public function __construct(private readonly ResourceConnection $resource)
     {
     }
 
     /**
+     * Get the dependency rules of an area.
+     *
+     * @param string $entity
      * @return list<array{parent: string, option: string, dependent: string}>
      */
     public function getRules(string $entity): array
@@ -47,13 +55,16 @@ class RuleProvider implements ResetAfterRequestInterface
                     'option' => (string) $row['option'],
                     'dependent' => (string) $row['dependent'],
                 ],
-                $connection->fetchAll($select)
+                array_values($connection->fetchAll($select))
             );
         }
         return $this->rules[$entity];
     }
 
     /**
+     * Get the customer groups each restricted attribute is allowed for.
+     *
+     * @param string $entity
      * @return array<string, int[]> allowed customer group ids by attribute code
      */
     public function getGroupRestrictions(string $entity): array
@@ -74,6 +85,9 @@ class RuleProvider implements ResetAfterRequestInterface
         return $this->groups[$entity];
     }
 
+    /**
+     * Forget what was cached during the request.
+     */
     public function _resetState(): void
     {
         $this->rules = [];

@@ -28,6 +28,16 @@ use Magento\Framework\Message\ManagerInterface;
  */
 class ValidateCustomerBeforeHyvaCheckout implements ObserverInterface
 {
+    /**
+     * ValidateCustomerBeforeHyvaCheckout constructor.
+     *
+     * @param CustomerSession $customerSession
+     * @param CustomerRepositoryInterface $customerRepository
+     * @param AccountManagementInterface $accountManagement
+     * @param ManagerInterface $messageManager
+     * @param ActionFlag $actionFlag
+     * @param RedirectInterface $redirect
+     */
     public function __construct(
         private readonly CustomerSession $customerSession,
         private readonly CustomerRepositoryInterface $customerRepository,
@@ -38,6 +48,11 @@ class ValidateCustomerBeforeHyvaCheckout implements ObserverInterface
     ) {
     }
 
+    /**
+     * Send a customer with an incomplete account to the account edit page.
+     *
+     * @param Observer $observer
+     */
     public function execute(Observer $observer): void
     {
         $request = $observer->getEvent()->getData('request');

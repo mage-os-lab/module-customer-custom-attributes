@@ -14,10 +14,12 @@ namespace MageOS\CustomerCustomAttributes\Service;
 class RelationFormWarnings
 {
     /**
-     * @param list<array{parent: string, option: string, dependent: string}> $rules
-     * @param array<string, string[]> $formsByCode form codes each attribute is shown in, by attribute code
-     * @param array<string, string> $formLabels the forms to check (code => label); other forms are ignored
-     * @param array<string, string> $attributeLabels display label by attribute code (the code is used when missing)
+     * Find rules whose parent is missing from a form of the dependent.
+     *
+     * @param list<array{parent:string,option:string,dependent:string}> $rules
+     * @param array<string,string[]> $formsByCode form codes each attribute is shown in, by attribute code
+     * @param array<string,string> $formLabels the forms to check (code => label); other forms are ignored
+     * @param array<string,string> $attributeLabels display label by attribute code (the code is used when missing)
      * @return list<array{message: string, args: list<string>}>
      */
     public function find(array $rules, array $formsByCode, array $formLabels, array $attributeLabels): array

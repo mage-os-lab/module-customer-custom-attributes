@@ -23,7 +23,9 @@ class AdditionalInformation
     public const INSERT_VARIABLE = 'mageos_additional_information_insert';
 
     /**
-     * @param array<int, array<string, mixed>> $snapshotRows rows of the order snapshot (attribute_code, attribute_label, input_type, value, value_label)
+     * Build the label and value rows of the email section.
+     *
+     * @param array<int,array<string,mixed>> $snapshotRows rows of the order snapshot (attribute_code, attribute_label, input_type, value, value_label)
      * @param string[] $codes the attributes shown in the email
      * @return list<array{label: string, text: string}>
      */
@@ -48,9 +50,12 @@ class AdditionalInformation
 
     /**
      * A table row with a cell over both columns of the order details table, in the markup of the payment and shipping method cells.
+     *
      * Empty when there is nothing to show.
      *
-     * @param list<array{label: string, text: string}> $rows
+     * @param string $title
+     * @param list<array{label:string,text:string}> $rows
+     * @return string
      */
     public function html(string $title, array $rows): string
     {
@@ -64,8 +69,16 @@ class AdditionalInformation
         return $html . '</td></tr>';
     }
 
+    /**
+     * Escape a text for HTML.
+     *
+     * @param string $text
+     * @return string
+     */
     private function escape(string $text): string
     {
+        // Magento-free class (unit tests run without Magento): the framework escaper is not available here
+        // phpcs:ignore Magento2.Functions.DiscouragedFunction
         return htmlspecialchars($text, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
     }
 }

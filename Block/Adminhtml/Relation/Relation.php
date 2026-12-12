@@ -19,6 +19,15 @@ use Magento\Framework\Registry;
  */
 class Relation extends Template
 {
+    /**
+     * Relation constructor.
+     *
+     * @param Context $context
+     * @param RelationStorage $storage
+     * @param RelationAttributes $attributes
+     * @param Registry $registry
+     * @param array<string,mixed> $data
+     */
     public function __construct(
         Context $context,
         private readonly RelationStorage $storage,
@@ -30,6 +39,8 @@ class Relation extends Template
     }
 
     /**
+     * Get all relations for the list page.
+     *
      * @return list<array{relation_id: int, name: string, entity_type: string, rule_count: int}>
      */
     public function getRelations(): array
@@ -38,18 +49,33 @@ class Relation extends Template
     }
 
     /**
+     * Get the relation that is being edited.
+     *
      * @return array{relation_id: int, name: string, entity_type: string, rules: list<array{parent: string, option: string, dependent: string}>}
      */
     public function getRelation(): array
     {
-        return (array) $this->registry->registry(EditController::REGISTRY_KEY);
+        /** @var array{relation_id: int, name: string, entity_type: string, rules: list<array{parent: string, option: string, dependent: string}>} $relation */
+        $relation = (array) $this->registry->registry(EditController::REGISTRY_KEY);
+        return $relation;
     }
 
+    /**
+     * Get the attributes and options the rule editor offers, as JSON.
+     *
+     * @return string
+     */
     public function getAttributeDataJson(): string
     {
         return (string) json_encode($this->attributes->getFormData(), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT);
     }
 
+    /**
+     * Get the name of an area as it is shown.
+     *
+     * @param string $entity
+     * @return string
+     */
     public function getEntityLabel(string $entity): string
     {
         return $entity === 'customer' ? (string) __('Customer') : (string) __('Customer Address');

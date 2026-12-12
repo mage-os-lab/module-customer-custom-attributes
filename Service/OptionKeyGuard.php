@@ -17,11 +17,13 @@ namespace MageOS\CustomerCustomAttributes\Service;
 class OptionKeyGuard
 {
     /**
-     * @param array<string, mixed> $options the posted "option" array: value, order and delete, each keyed by option id or new key
+     * Get the posted option ids that belong to another attribute.
+     *
+     * @param array<string,mixed> $options the posted "option" array: value, order and delete, each keyed by option id or new key
      * @param array<int|string> $ownIds the option ids of the attribute (none for a new attribute)
      * @return string[] the foreign ids, empty when every key is allowed
      */
-    public static function foreignIds(array $options, array $ownIds): array
+    public function foreignIds(array $options, array $ownIds): array
     {
         $own = array_map('strval', $ownIds);
         $foreign = [];

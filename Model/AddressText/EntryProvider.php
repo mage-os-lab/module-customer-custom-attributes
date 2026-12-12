@@ -18,6 +18,12 @@ class EntryProvider
 {
     public const SNAPSHOT_KEY = 'mageos_cca_attributes';
 
+    /**
+     * EntryProvider constructor.
+     *
+     * @param AddressTextAttributes $textAttributes
+     * @param ValueFormatter $valueFormatter
+     */
     public function __construct(
         private readonly AddressTextAttributes $textAttributes,
         private readonly ValueFormatter $valueFormatter
@@ -25,7 +31,9 @@ class EntryProvider
     }
 
     /**
-     * @param array<string, mixed> $addressData
+     * Get the label and value lines to add to an address.
+     *
+     * @param array<string,mixed> $addressData
      * @return array<int, array{label: string, value: string}>
      */
     public function entriesFor(array $addressData): array
@@ -37,7 +45,9 @@ class EntryProvider
     }
 
     /**
-     * @param array<string, mixed> $addressData
+     * Build the lines from the flat values of an address.
+     *
+     * @param array<string,mixed> $addressData
      * @return array<int, array{label: string, value: string}>
      */
     private function fromFlatArray(array $addressData): array
@@ -64,7 +74,9 @@ class EntryProvider
     }
 
     /**
-     * @param array<int, array<string, mixed>> $rows
+     * Build the lines from the rows stored with an order address.
+     *
+     * @param array<int,array<string,mixed>> $rows
      * @return array<int, array{label: string, value: string}>
      */
     private function fromSnapshot(array $rows): array

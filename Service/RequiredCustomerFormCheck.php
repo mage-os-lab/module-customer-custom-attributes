@@ -21,6 +21,8 @@ class RequiredCustomerFormCheck
     public const ACCOUNT_EDIT_FORM = 'customer_account_edit';
 
     /**
+     * Get the account forms a required attribute is missing from.
+     *
      * @param bool $required the attribute is required (for the whole store or for at least one website)
      * @param string[] $forms the form codes the attribute is assigned to
      * @param bool $adminOnly "Customer Cannot Change This Value": the field is never printed in the storefront forms

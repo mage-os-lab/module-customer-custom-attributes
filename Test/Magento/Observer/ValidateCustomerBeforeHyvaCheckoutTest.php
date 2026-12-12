@@ -31,7 +31,9 @@ class ValidateCustomerBeforeHyvaCheckoutTest extends TestCase
     private array $messages = [];
     /** @var list<array{string, string, mixed}> */
     private array $flags = [];
+    /** @var string|null */
     private ?string $redirectedTo = null;
+    /** @var int */
     private int $validations = 0;
 
     /**

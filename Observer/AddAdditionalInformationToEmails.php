@@ -50,6 +50,16 @@ class AddAdditionalInformationToEmails implements ObserverInterface
         'email_creditmemo_set_template_vars_before' => EmailTypes::CREDITMEMO,
     ];
 
+    /**
+     * AddAdditionalInformationToEmails constructor.
+     *
+     * @param CustomerAttributeProvider $attributeProvider
+     * @param ValidateRulesBuilder $rulesBuilder
+     * @param AdminOnlyAccess $adminOnly
+     * @param AdditionalInformation $additionalInformation
+     * @param ScopeConfigInterface $scopeConfig
+     * @param Emulation $emulation
+     */
     public function __construct(
         private readonly CustomerAttributeProvider $attributeProvider,
         private readonly ValidateRulesBuilder $rulesBuilder,
@@ -60,6 +70,11 @@ class AddAdditionalInformationToEmails implements ObserverInterface
     ) {
     }
 
+    /**
+     * Add the attribute section to the variables of an order email.
+     *
+     * @param Observer $observer
+     */
     public function execute(Observer $observer): void
     {
         $type = self::EVENTS[(string) $observer->getEvent()->getName()] ?? null;
@@ -94,7 +109,11 @@ class AddAdditionalInformationToEmails implements ObserverInterface
     }
 
     /**
-     * @param callable(): string $build
+     * Run a callback in the locale of the order store.
+     *
+     * @param int $storeId
+     * @param callable():string $build
+     * @return string
      */
     private function inStore(int $storeId, callable $build): string
     {

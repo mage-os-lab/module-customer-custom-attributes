@@ -19,8 +19,11 @@ class RequiredAddressFormCheck
     public const ADDRESS_BOOK_FORM = 'customer_address_edit';
 
     /**
+     * Whether a required address attribute would block the checkout.
+     *
      * @param bool $required the attribute is required (for the whole store or for at least one website)
      * @param string[] $forms the form codes the attribute is assigned to
+     * @return bool
      */
     public function blocksCheckout(bool $required, array $forms): bool
     {
@@ -32,7 +35,9 @@ class RequiredAddressFormCheck
     /**
      * Whether the attribute is required anywhere: for the whole store, or by the setting of at least one website.
      *
-     * @param array<int, array{is_required: int|null}> $websiteRows the per-website settings by website id (null: inherits)
+     * @param bool $requiredForStore
+     * @param array<int,array{is_required:int|null}> $websiteRows the per-website settings by website id (null: inherits)
+     * @return bool
      */
     public function isRequiredAnywhere(bool $requiredForStore, array $websiteRows): bool
     {
@@ -45,10 +50,11 @@ class RequiredAddressFormCheck
     }
 
     /**
-     * A required attribute that is in the Hyvä Checkout address forms but not in the address book form: a saved address without a
-     * value for it cannot be completed in the customer account, only by typing a new address at the checkout.
+     * A required attribute that is in the Hyvä Checkout address forms but not in the address book form: a saved address without a value for it cannot be completed in the customer account, only by typing a new address at the checkout.
      *
+     * @param bool $required
      * @param string[] $forms
+     * @return bool
      */
     public function onlyInCheckout(bool $required, array $forms): bool
     {

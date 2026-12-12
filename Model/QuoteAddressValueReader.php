@@ -17,6 +17,12 @@ use Magento\Quote\Model\Quote\Address;
  */
 class QuoteAddressValueReader
 {
+    /**
+     * QuoteAddressValueReader constructor.
+     *
+     * @param AddressAttributeProvider $attributeProvider
+     * @param ValueNormalizer $normalizer
+     */
     public function __construct(
         private readonly AddressAttributeProvider $attributeProvider,
         private readonly ValueNormalizer $normalizer
@@ -24,6 +30,9 @@ class QuoteAddressValueReader
     }
 
     /**
+     * Read the custom values of a quote address.
+     *
+     * @param Address $address
      * @return array<string, string|null> attribute code => normalised value (null = cleared)
      */
     public function read(Address $address): array

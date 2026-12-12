@@ -17,9 +17,13 @@ namespace MageOS\CustomerCustomAttributes\Service;
 class AccountSaveDecider
 {
     /**
-     * @param array<string, array<string, mixed>> $rulesByCode the validate rules of the attributes shown in the checkout, by code
-     * @param array<string, string|null> $typed what the customer typed, by code (visible attributes only)
-     * @param array<string, string|null> $account what the account has now, by code
+     * Get the checkout values to write to the customer account.
+     *
+     * @param array<string,array<string,mixed>> $rulesByCode the validate rules of the attributes shown in the checkout, by code
+     * @param array<string,string|null> $typed what the customer typed, by code (visible attributes only)
+     * @param array<string,string|null> $account what the account has now, by code
+     * @param ValidateRulesBuilder $rules
+     * @param AdminOnlyAccess $adminOnly
      * @return array<string, string> the value to write, by code
      */
     public function valuesToSave(array $rulesByCode, array $typed, array $account, ValidateRulesBuilder $rules, AdminOnlyAccess $adminOnly): array

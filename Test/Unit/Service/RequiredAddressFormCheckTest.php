@@ -12,6 +12,7 @@ use PHPUnit\Framework\TestCase;
 
 class RequiredAddressFormCheckTest extends TestCase
 {
+    /** @var RequiredAddressFormCheck */
     private RequiredAddressFormCheck $check;
 
     protected function setUp(): void

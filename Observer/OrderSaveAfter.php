@@ -16,10 +16,20 @@ use Magento\Framework\Event\ObserverInterface;
  */
 class OrderSaveAfter implements ObserverInterface
 {
+    /**
+     * OrderSaveAfter constructor.
+     *
+     * @param OrderValueStorage $storage
+     */
     public function __construct(private readonly OrderValueStorage $storage)
     {
     }
 
+    /**
+     * Store the value rows of a new order.
+     *
+     * @param Observer $observer
+     */
     public function execute(Observer $observer): void
     {
         $order = $observer->getEvent()->getOrder();
@@ -27,6 +37,7 @@ class OrderSaveAfter implements ObserverInterface
         if (!is_array($rows) || $rows === [] || !$order->getId()) {
             return;
         }
+        /** @var list<array<string, string|null>> $rows built by QuoteSubmitBefore */
         $this->storage->save((int) $order->getId(), $rows);
         $order->unsetData(QuoteSubmitBefore::DATA_KEY);
         // the order now carries its rows like a loaded one: the new order email is rendered from this same object

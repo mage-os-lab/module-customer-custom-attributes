@@ -20,6 +20,12 @@ use Magento\Quote\Model\Quote;
  */
 class CustomerManagementSavedAddressMessage
 {
+    /**
+     * CustomerManagementSavedAddressMessage constructor.
+     *
+     * @param AddressRepositoryInterface $addressRepository
+     * @param SavedAddressRequirements $requirements
+     */
     public function __construct(
         private readonly AddressRepositoryInterface $addressRepository,
         private readonly SavedAddressRequirements $requirements
@@ -27,6 +33,10 @@ class CustomerManagementSavedAddressMessage
     }
 
     /**
+     * Report which values a saved address is missing before core rejects it.
+     *
+     * @param CustomerManagement $subject
+     * @param Quote $quote
      * @throws LocalizedException
      */
     public function beforeValidateAddresses(CustomerManagement $subject, Quote $quote): void

@@ -19,6 +19,17 @@ use Magento\Framework\Registry;
  */
 class Options extends \Magento\Eav\Block\Adminhtml\Attribute\Edit\Options\Options
 {
+    /**
+     * Options constructor.
+     *
+     * @param Context $context
+     * @param Registry $registry
+     * @param \Magento\Eav\Model\ResourceModel\Entity\Attribute\Option\CollectionFactory $attrOptionCollectionFactory
+     * @param \Magento\Framework\Validator\UniversalFactory $universalFactory
+     * @param InputTypeMap $inputTypes
+     * @param OptionLabels $optionLabels
+     * @param array<string,mixed> $data
+     */
     public function __construct(
         Context $context,
         Registry $registry,
@@ -31,6 +42,9 @@ class Options extends \Magento\Eav\Block\Adminhtml\Attribute\Edit\Options\Option
         parent::__construct($context, $registry, $attrOptionCollectionFactory, $universalFactory, $data);
     }
 
+    /**
+     * Render the options table, or the notice for attributes that have developer options.
+     */
     protected function _toHtml()
     {
         return $this->developerOptionsHtml() ?? parent::_toHtml();

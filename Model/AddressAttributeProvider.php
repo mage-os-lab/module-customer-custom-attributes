@@ -20,11 +20,18 @@ class AddressAttributeProvider implements ResetAfterRequestInterface
     /** @var array<string, AbstractAttribute>|null */
     private ?array $attributes = null;
 
+    /**
+     * AddressAttributeProvider constructor.
+     *
+     * @param EavConfig $eavConfig
+     */
     public function __construct(private readonly EavConfig $eavConfig)
     {
     }
 
     /**
+     * Get the user-defined address attributes by code.
+     *
      * @return array<string, AbstractAttribute>
      */
     public function getUserDefined(): array
@@ -41,6 +48,8 @@ class AddressAttributeProvider implements ResetAfterRequestInterface
     }
 
     /**
+     * Get the ids of the address attributes by code.
+     *
      * @return array<string, int> code => attribute id
      */
     public function getIdsByCode(): array
@@ -52,6 +61,9 @@ class AddressAttributeProvider implements ResetAfterRequestInterface
         return $ids;
     }
 
+    /**
+     * Forget what was cached during the request.
+     */
     public function _resetState(): void
     {
         $this->attributes = null;

@@ -19,10 +19,12 @@ class WebsiteScopeNormalizer
     public const MAX_DEFAULT_LENGTH = 1000;
 
     /**
+     * Turn the posted website settings into rows to store.
+     *
      * @param array<mixed> $posted scope[<website id>][is_visible|is_required|default_value]
      * @param string $inputType the attribute's input type
      * @param int[] $websiteIds the websites that exist
-     * @return array{rows: array<int, array{is_visible: int|null, is_required: int|null, default_value: string|null}>, errors: string[]}
+     * @return array{rows: array<int, array{is_visible: int|null, is_required: int|null, default_value: string|null}>, errors: list<array{message: string, args: list<int>}>}
      */
     public function normalize(array $posted, string $inputType, array $websiteIds): array
     {
@@ -34,8 +36,8 @@ class WebsiteScopeNormalizer
                 continue;
             }
             $rows[$websiteId] = [
-                'is_visible' => $this->flag($values['is_visible'] ?? '', 'Enabled', $websiteId, $errors),
-                'is_required' => $this->flag($values['is_required'] ?? '', 'Required', $websiteId, $errors),
+                'is_visible' => $this->flag($values['is_visible'] ?? '', '"Enabled" of website %1 must be Use Default, Yes or No.', $websiteId, $errors),
+                'is_required' => $this->flag($values['is_required'] ?? '', '"Required" of website %1 must be Use Default, Yes or No.', $websiteId, $errors),
                 'default_value' => $this->defaultValue($values['default_value'] ?? '', $inputType, $websiteId, $errors),
             ];
         }
@@ -43,9 +45,15 @@ class WebsiteScopeNormalizer
     }
 
     /**
-     * @param string[] $errors
+     * Read a yes, no or "use default" setting.
+     *
+     * @param mixed $value
+     * @param string $message
+     * @param int $websiteId
+     * @param list<array{message:string,args:list<int>}> $errors
+     * @return int|null
      */
-    private function flag(mixed $value, string $label, int $websiteId, array &$errors): ?int
+    private function flag(mixed $value, string $message, int $websiteId, array &$errors): ?int
     {
         if ($value === '' || $value === null) {
             return null;
@@ -53,12 +61,18 @@ class WebsiteScopeNormalizer
         if ($value === '0' || $value === '1' || $value === 0 || $value === 1) {
             return (int) $value;
         }
-        $errors[] = sprintf('"%s" of website %d must be Use Default, Yes or No.', $label, $websiteId);
+        $errors[] = ['message' => $message, 'args' => [$websiteId]];
         return null;
     }
 
     /**
-     * @param string[] $errors
+     * Read the default value of a website.
+     *
+     * @param mixed $value
+     * @param string $inputType
+     * @param int $websiteId
+     * @param list<array{message:string,args:list<int>}> $errors
+     * @return string|null
      */
     private function defaultValue(mixed $value, string $inputType, int $websiteId, array &$errors): ?string
     {
@@ -70,11 +84,14 @@ class WebsiteScopeNormalizer
             return null;
         }
         if ($inputType === 'boolean' && $value !== '0' && $value !== '1') {
-            $errors[] = sprintf('The default value of website %d must be Yes or No.', $websiteId);
+            $errors[] = ['message' => 'The default value of website %1 must be Yes or No.', 'args' => [$websiteId]];
             return null;
         }
         if (mb_strlen($value) > self::MAX_DEFAULT_LENGTH) {
-            $errors[] = sprintf('The default value of website %d is longer than %d characters.', $websiteId, self::MAX_DEFAULT_LENGTH);
+            $errors[] = [
+                'message' => 'The default value of website %1 is longer than %2 characters.',
+                'args' => [$websiteId, self::MAX_DEFAULT_LENGTH],
+            ];
             return null;
         }
         return $value;

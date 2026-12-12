@@ -14,6 +14,7 @@ use PHPUnit\Framework\TestCase;
 
 class AdminOnlyAccessTest extends TestCase
 {
+    /** @var AdminOnlyAccess */
     private AdminOnlyAccess $access;
 
     protected function setUp(): void

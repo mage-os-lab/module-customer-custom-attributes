@@ -15,6 +15,7 @@ class RelationFormWarningsTest extends TestCase
     private const FORMS = ['account' => 'Account', 'checkout' => 'Checkout'];
     private const RULES = [['parent' => 'p', 'option' => '1', 'dependent' => 'd']];
 
+    /** @var RelationFormWarnings */
     private RelationFormWarnings $warnings;
 
     protected function setUp(): void

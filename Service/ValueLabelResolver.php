@@ -19,7 +19,12 @@ class ValueLabelResolver
     private const OPTION_INPUT_TYPES = ['select', 'multiselect', 'boolean'];
 
     /**
-     * @param array<string, string> $optionLabels option value => label
+     * Get the text shown for a stored value.
+     *
+     * @param string $inputType
+     * @param string|null $value
+     * @param array<string,string> $optionLabels option value => label
+     * @return string|null
      */
     public function resolve(string $inputType, ?string $value, array $optionLabels): ?string
     {

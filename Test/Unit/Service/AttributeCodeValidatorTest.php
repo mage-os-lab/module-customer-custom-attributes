@@ -36,7 +36,7 @@ class AttributeCodeValidatorTest extends TestCase
     public function testCodes(string $code, bool $valid): void
     {
         $error = (new AttributeCodeValidator())->validate($code, 60, ["quote_id", "entity_id"]);
-        self::assertSame($valid, $error === null, (string) $error);
+        self::assertSame($valid, $error === null, $error['message'] ?? '');
     }
 
     public function testLengthLimit(): void
@@ -48,13 +48,26 @@ class AttributeCodeValidatorTest extends TestCase
         self::assertNotNull($validator->validate(str_repeat("a", 61), 60));
     }
 
+    public function testTheValuesAreKeptOutOfTheMessage(): void
+    {
+        $validator = new AttributeCodeValidator();
+        self::assertSame(
+            ['message' => 'Attribute code must not be longer than %1 characters.', 'args' => [5]],
+            $validator->validate('abcdef', 5)
+        );
+        self::assertSame(
+            ['message' => '"%1" is reserved and cannot be used as an attribute code.', 'args' => ['quote_id']],
+            $validator->validate('quote_id', 60, ['quote_id'])
+        );
+    }
+
     public function testPrefixedColumnCodes(): void
     {
         $columns = ['entity_id', 'customer_note', 'customer_note_notify', 'customer_is_guest', 'customer_comment', 'customer_', 'grand_total'];
         self::assertSame(
             ['note', 'note_notify', 'is_guest', 'comment'],
-            AttributeCodeValidator::prefixedColumnCodes($columns, 'customer_')
+            (new AttributeCodeValidator())->prefixedColumnCodes($columns, 'customer_')
         );
-        self::assertSame([], AttributeCodeValidator::prefixedColumnCodes($columns, ''));
+        self::assertSame([], (new AttributeCodeValidator())->prefixedColumnCodes($columns, ''));
     }
 }

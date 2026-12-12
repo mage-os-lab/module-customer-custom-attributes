@@ -42,6 +42,17 @@ class StorefrontFormHiddenValues
         'customer_address_formpost' => EntityDefinitions::ADDRESS,
     ];
 
+    /**
+     * StorefrontFormHiddenValues constructor.
+     *
+     * @param RequestInterface $request
+     * @param CustomerAttributeProvider $customerAttributes
+     * @param AddressAttributeProvider $addressAttributes
+     * @param VisibilityService $visibility
+     * @param ValueNormalizer $normalizer
+     * @param CustomerSession $customerSession
+     * @param ScopeConfigInterface $scopeConfig
+     */
     public function __construct(
         private readonly RequestInterface $request,
         private readonly CustomerAttributeProvider $customerAttributes,
@@ -54,10 +65,12 @@ class StorefrontFormHiddenValues
     }
 
     /**
+     * Keep the stored value of fields that were hidden in a storefront form.
+     *
      * @param CustomerRepositoryInterface|AddressRepositoryInterface $subject
      * @param CustomerInterface|AddressInterface $entity
-     * @param mixed ...$rest the password hash of CustomerRepositoryInterface::save()
-     * @return array<int, mixed>
+     * @param mixed $rest the password hash of CustomerRepositoryInterface::save()
+     * @return array<int|string, mixed>
      */
     public function beforeSave($subject, $entity, ...$rest): array
     {
@@ -73,13 +86,18 @@ class StorefrontFormHiddenValues
                 $this->restoreHidden(EntityDefinitions::ADDRESS, $entity, $stored, $groupId);
             }
         } catch (\Magento\Framework\Exception\NoSuchEntityException) {
-            // a new entity: nothing stored to keep
+            return array_merge([$entity], $rest); // a new entity: nothing stored to keep
         }
         return array_merge([$entity], $rest);
     }
 
     /**
      * Gives every posted attribute that is hidden for the values being saved its stored value back (none for a new entity).
+     *
+     * @param string $entityKey
+     * @param CustomAttributesDataInterface $entity
+     * @param CustomAttributesDataInterface|null $stored
+     * @param int|null $groupId
      */
     private function restoreHidden(string $entityKey, CustomAttributesDataInterface $entity, ?CustomAttributesDataInterface $stored, ?int $groupId): void
     {
@@ -108,6 +126,11 @@ class StorefrontFormHiddenValues
         }
     }
 
+    /**
+     * Get the area of the storefront form that is being saved.
+     *
+     * @return string|null
+     */
     private function formEntity(): ?string
     {
         if (!method_exists($this->request, 'getFullActionName') || strtoupper((string) $this->request->getMethod()) !== 'POST') {
@@ -116,6 +139,11 @@ class StorefrontFormHiddenValues
         return self::FORM_ACTIONS[strtolower((string) $this->request->getFullActionName())] ?? null;
     }
 
+    /**
+     * Get the customer group of new accounts.
+     *
+     * @return int
+     */
     private function defaultGroupId(): int
     {
         return (int) $this->scopeConfig->getValue('customer/create_account/default_group', ScopeInterface::SCOPE_STORE);

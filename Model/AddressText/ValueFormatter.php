@@ -21,17 +21,33 @@ class ValueFormatter implements ResetAfterRequestInterface
     /** @var array<int, array<string, string>> option labels by attribute id, read once per request (not once per address) */
     private array $labels = [];
 
+    /**
+     * ValueFormatter constructor.
+     *
+     * @param TimezoneInterface $timezone
+     * @param OptionLabels $optionLabels
+     */
     public function __construct(
         private readonly TimezoneInterface $timezone,
         private readonly OptionLabels $optionLabels
     ) {
     }
 
+    /**
+     * Forget what was cached during the request.
+     */
     public function _resetState(): void
     {
         $this->labels = [];
     }
 
+    /**
+     * Format a stored value the way it is shown.
+     *
+     * @param AbstractAttribute $attribute
+     * @param string $raw
+     * @return string
+     */
     public function format(AbstractAttribute $attribute, string $raw): string
     {
         $input = (string) $attribute->getFrontendInput();
@@ -58,6 +74,9 @@ class ValueFormatter implements ResetAfterRequestInterface
 
     /**
      * The stored date is a calendar date, so it is formatted in UTC: no timezone shift, and no time shown.
+     *
+     * @param string $raw
+     * @return string
      */
     public function formatDate(string $raw): string
     {

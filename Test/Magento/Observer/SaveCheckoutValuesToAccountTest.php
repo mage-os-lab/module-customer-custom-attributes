@@ -40,13 +40,15 @@ class SaveCheckoutValuesToAccountTest extends TestCase
     private array $saved = [];
     /** @var string[] the log messages */
     private array $errors = [];
+    /** @var int */
     private int $reindexed = 0;
+    /** @var Customer */
     private Customer $customer;
 
     /**
-     * @param array<string, array<string, mixed>> $rulesByCode attributes shown in the checkout
-     * @param array<string, string> $typed what the customer typed
-     * @param array<string, string> $account what the account has
+     * @param array<string,array<string,mixed>> $rulesByCode attributes shown in the checkout
+     * @param array<string,string> $typed what the customer typed
+     * @param array<string,string> $account what the account has
      * @param string[] $failing codes whose save throws
      */
     private function execute(array $rulesByCode, array $typed, array $account, int $customerId = 7, ?string $area = Area::AREA_FRONTEND, array $failing = []): void
@@ -120,7 +122,7 @@ class SaveCheckoutValuesToAccountTest extends TestCase
             $provider,
             $checkout,
             new AccountSaveDecider(),
-            new ValidateRulesBuilder(),
+            new ValidateRulesBuilder(new \MageOS\CustomerCustomAttributes\Service\EmailTypes(), new \MageOS\CustomerCustomAttributes\Service\CheckoutPositions()),
             new AdminOnlyAccess(),
             new ValueNormalizer(),
             $factory,

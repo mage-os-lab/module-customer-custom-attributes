@@ -32,6 +32,15 @@ use Magento\Quote\Model\ResourceModel\Quote\Address as AddressResource;
  */
 class QuoteAddressSaveValues
 {
+    /**
+     * QuoteAddressSaveValues constructor.
+     *
+     * @param AddressAttributeProvider $attributeProvider
+     * @param QuoteAddressValueReader $valueReader
+     * @param QuoteAddressValueStorage $storage
+     * @param AddressValueValidator $validator
+     * @param State $appState
+     */
     public function __construct(
         private readonly AddressAttributeProvider $attributeProvider,
         private readonly QuoteAddressValueReader $valueReader,
@@ -41,6 +50,14 @@ class QuoteAddressSaveValues
     ) {
     }
 
+    /**
+     * Store the custom values after a quote address is saved.
+     *
+     * @param AddressResource $subject
+     * @param AddressResource $result
+     * @param AbstractModel $object
+     * @return AddressResource
+     */
     public function afterSave(AddressResource $subject, AddressResource $result, AbstractModel $object): AddressResource
     {
         // A deleted address (the API replaces the quote's billing and shipping address) has nothing to store values for.
@@ -64,6 +81,11 @@ class QuoteAddressSaveValues
         return $result;
     }
 
+    /**
+     * Whether the current area is the admin.
+     *
+     * @return bool
+     */
     private function isAdmin(): bool
     {
         try {

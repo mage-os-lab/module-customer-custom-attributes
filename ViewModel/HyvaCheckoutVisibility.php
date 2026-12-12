@@ -24,6 +24,19 @@ use Magento\Framework\View\Element\Block\ArgumentInterface;
  */
 class HyvaCheckoutVisibility implements ArgumentInterface
 {
+    /**
+     * HyvaCheckoutVisibility constructor.
+     *
+     * @param RuleProvider $ruleProvider
+     * @param AddressValueValidator $validator
+     * @param CustomerCheckoutAttributes $customerAttributes
+     * @param CheckoutSession $checkoutSession
+     * @param SavedAddressRequirements $requirements
+     * @param CustomerSession $customerSession
+     * @param CustomerRepositoryInterface $customerRepository
+     * @param UrlInterface $urlBuilder
+     * @param VisibilityResolver $visibilityResolver
+     */
     public function __construct(
         private readonly RuleProvider $ruleProvider,
         private readonly AddressValueValidator $validator,
@@ -32,11 +45,14 @@ class HyvaCheckoutVisibility implements ArgumentInterface
         private readonly SavedAddressRequirements $requirements,
         private readonly CustomerSession $customerSession,
         private readonly CustomerRepositoryInterface $customerRepository,
-        private readonly UrlInterface $urlBuilder
+        private readonly UrlInterface $urlBuilder,
+        private readonly VisibilityResolver $visibilityResolver
     ) {
     }
 
     /**
+     * Get the data of the Hyvä Checkout visibility script.
+     *
      * @return array{codes: string[], rules: list<array{parent: string, option: string, dependent: string}>, restrictions: object, groupId: int, customer: array{codes: string[], rules: list<array{parent: string, option: string, dependent: string}>, restrictions: object}}
      */
     public function getConfig(): array
@@ -46,13 +62,13 @@ class HyvaCheckoutVisibility implements ArgumentInterface
         return [
             'codes' => $this->validator->getCheckoutCodes(),
             'rules' => $this->ruleProvider->getRules('address'),
-            'restrictions' => (object) VisibilityResolver::restrictionsForGroup($this->ruleProvider->getGroupRestrictions('address'), $groupId),
+            'restrictions' => (object) $this->visibilityResolver->restrictionsForGroup($this->ruleProvider->getGroupRestrictions('address'), $groupId),
             'groupId' => $groupId,
             // The customer attributes shown in their own checkout sections (same rules, other entity)
             'customer' => [
                 'codes' => $this->customerAttributes->getCodes(),
                 'rules' => $this->ruleProvider->getRules('customer'),
-                'restrictions' => (object) VisibilityResolver::restrictionsForGroup($this->ruleProvider->getGroupRestrictions('customer'), $groupId),
+                'restrictions' => (object) $this->visibilityResolver->restrictionsForGroup($this->ruleProvider->getGroupRestrictions('customer'), $groupId),
             ],
         ];
     }

@@ -19,9 +19,12 @@ class RequiredFlag
     private const KEYS = ['is_required', 'scope_is_required'];
 
     /**
+     * Switch the required flags of an attribute off and return what they were.
+     *
+     * @param DataObject $attribute
      * @return array<string, mixed> the flags as they were (restore() takes them)
      */
-    public static function relax(DataObject $attribute): array
+    public function relax(DataObject $attribute): array
     {
         $saved = [];
         foreach (self::KEYS as $key) {
@@ -34,9 +37,12 @@ class RequiredFlag
     }
 
     /**
-     * @param array<string, mixed> $saved what relax() returned
+     * Put the required flags of an attribute back.
+     *
+     * @param DataObject $attribute
+     * @param array<string,mixed> $saved what relax() returned
      */
-    public static function restore(DataObject $attribute, array $saved): void
+    public function restore(DataObject $attribute, array $saved): void
     {
         foreach ($saved as $key => $value) {
             $attribute->setData($key, $value);

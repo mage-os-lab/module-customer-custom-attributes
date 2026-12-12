@@ -17,6 +17,9 @@ use Magento\Framework\Controller\ResultFactory;
  */
 class MassStatus extends Attribute implements HttpPostActionInterface
 {
+    /**
+     * Enable or disable the selected attributes.
+     */
     public function execute()
     {
         $redirect = $this->resultFactory->create(ResultFactory::TYPE_REDIRECT);

@@ -20,12 +20,23 @@ class ConvertQuoteAddressToOrderAddress
 {
     public const DATA_KEY = 'mageos_cca_values';
 
+    /**
+     * ConvertQuoteAddressToOrderAddress constructor.
+     *
+     * @param QuoteAddressValueReader $valueReader
+     */
     public function __construct(private readonly QuoteAddressValueReader $valueReader)
     {
     }
 
     /**
-     * @param array<string, mixed> $data
+     * Copy the custom values from the quote address to the order address.
+     *
+     * @param ToOrderAddress $subject
+     * @param OrderAddressInterface $result
+     * @param Address $object
+     * @param array<string,mixed> $data
+     * @return OrderAddressInterface
      */
     public function afterConvert(
         ToOrderAddress $subject,

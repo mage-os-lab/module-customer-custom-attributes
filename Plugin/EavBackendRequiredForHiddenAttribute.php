@@ -26,30 +26,51 @@ use Magento\Eav\Model\Validator\Attribute\Backend;
  */
 class EavBackendRequiredForHiddenAttribute
 {
+    /**
+     * EavBackendRequiredForHiddenAttribute constructor.
+     *
+     * @param CustomerAttributeProvider $customerAttributes
+     * @param AddressAttributeProvider $addressAttributes
+     * @param VisibilityService $visibility
+     * @param ValueNormalizer $normalizer
+     * @param RequiredFlag $requiredFlag
+     */
     public function __construct(
         private readonly CustomerAttributeProvider $customerAttributes,
         private readonly AddressAttributeProvider $addressAttributes,
         private readonly VisibilityService $visibility,
-        private readonly ValueNormalizer $normalizer
+        private readonly ValueNormalizer $normalizer,
+        private readonly RequiredFlag $requiredFlag
     ) {
     }
 
+    /**
+     * Validate the entity without requiring its hidden, empty attributes.
+     *
+     * @param Backend $subject
+     * @param callable $proceed
+     * @param \Magento\Framework\DataObject $entity
+     * @return bool
+     */
     public function aroundIsValid(Backend $subject, callable $proceed, $entity)
     {
         $relaxed = [];
         foreach ($this->hiddenRequired($entity) as $attribute) {
-            $relaxed[] = [$attribute, RequiredFlag::relax($attribute)];
+            $relaxed[] = [$attribute, $this->requiredFlag->relax($attribute)];
         }
         try {
             return $proceed($entity);
         } finally {
             foreach ($relaxed as [$attribute, $saved]) {
-                RequiredFlag::restore($attribute, $saved);
+                $this->requiredFlag->restore($attribute, $saved);
             }
         }
     }
 
     /**
+     * Get the required attributes of the entity that are hidden and empty.
+     *
+     * @param mixed $entity
      * @return \Magento\Eav\Model\Entity\Attribute\AbstractAttribute[] the required attributes of the entity that are
      *     hidden for it and have no value
      */
@@ -64,7 +85,9 @@ class EavBackendRequiredForHiddenAttribute
             $entityKey = EntityDefinitions::ADDRESS;
             $attributes = $this->addressAttributes->getUserDefined();
             $customer = $entity->getCustomer();
-            $groupId = $customer && $customer->getGroupId() !== null ? (int) $customer->getGroupId() : null;
+            /** @var int|string|null $group documented as int, empty on a customer being built */
+            $group = $customer ? $customer->getGroupId() : null;
+            $groupId = $group !== null ? (int) $group : null;
         } else {
             return [];
         }
@@ -83,6 +106,8 @@ class EavBackendRequiredForHiddenAttribute
             if (in_array($code, $visible, true) || ($values[$code] ?? null) !== null) {
                 continue;
             }
+            // the validator reads this very attribute instance, so it has to come from the entity's own resource model
+            /** @phpstan-ignore-next-line */
             $resourceAttribute = $entity->getResource()->getAttribute($code);
             if ($resourceAttribute && $resourceAttribute->getIsRequired()) {
                 $hidden[] = $resourceAttribute;

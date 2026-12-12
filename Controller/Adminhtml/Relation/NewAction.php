@@ -13,6 +13,9 @@ use Magento\Framework\Controller\ResultFactory;
 
 class NewAction extends Relation implements HttpGetActionInterface
 {
+    /**
+     * Forward a new relation to the edit page.
+     */
     public function execute()
     {
         return $this->resultFactory->create(ResultFactory::TYPE_FORWARD)->forward('edit');

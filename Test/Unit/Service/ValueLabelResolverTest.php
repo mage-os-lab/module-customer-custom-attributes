@@ -12,6 +12,7 @@ use PHPUnit\Framework\TestCase;
 
 class ValueLabelResolverTest extends TestCase
 {
+    /** @var ValueLabelResolver */
     private ValueLabelResolver $resolver;
 
     protected function setUp(): void

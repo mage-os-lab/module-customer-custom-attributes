@@ -12,6 +12,7 @@ use PHPUnit\Framework\TestCase;
 
 class FieldAttributeBuilderTest extends TestCase
 {
+    /** @var FieldAttributeBuilder */
     private FieldAttributeBuilder $builder;
 
     protected function setUp(): void

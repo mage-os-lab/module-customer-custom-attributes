@@ -12,6 +12,7 @@ use PHPUnit\Framework\TestCase;
 
 class ReorderValuesTest extends TestCase
 {
+    /** @var ReorderValues */
     private ReorderValues $values;
 
     protected function setUp(): void

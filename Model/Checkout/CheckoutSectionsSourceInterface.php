@@ -17,6 +17,9 @@ interface CheckoutSectionsSourceInterface
 {
     /**
      * Whether the order of this quote is being placed from this checkout, which showed the customer attribute sections.
+     *
+     * @param Quote $quote
+     * @return bool
      */
     public function hasSections(Quote $quote): bool;
 }

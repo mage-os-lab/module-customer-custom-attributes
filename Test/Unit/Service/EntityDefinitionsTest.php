@@ -12,6 +12,7 @@ use PHPUnit\Framework\TestCase;
 
 class EntityDefinitionsTest extends TestCase
 {
+    /** @var EntityDefinitions */
     private EntityDefinitions $definitions;
 
     protected function setUp(): void

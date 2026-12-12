@@ -21,12 +21,23 @@ class OrderLoadAfter implements ObserverInterface
 {
     public const DATA_KEY = 'mageos_cca_customer_attributes';
 
+    /**
+     * OrderLoadAfter constructor.
+     *
+     * @param OrderValueStorage $storage
+     * @param CustomerAttributeProvider $attributeProvider
+     */
     public function __construct(
         private readonly OrderValueStorage $storage,
         private readonly CustomerAttributeProvider $attributeProvider
     ) {
     }
 
+    /**
+     * Attach the stored value rows to loaded orders.
+     *
+     * @param Observer $observer
+     */
     public function execute(Observer $observer): void
     {
         $event = $observer->getEvent();
@@ -52,7 +63,7 @@ class OrderLoadAfter implements ObserverInterface
         foreach ($byId as $orderId => $order) {
             $rows = $stored[$orderId] ?? [];
             usort($rows, static fn (array $a, array $b): int =>
-                ($sortOrder[$a['attribute_code']] ?? PHP_INT_MAX) <=> ($sortOrder[$b['attribute_code']] ?? PHP_INT_MAX));
+                ($sortOrder[(string) $a['attribute_code']] ?? PHP_INT_MAX) <=> ($sortOrder[(string) $b['attribute_code']] ?? PHP_INT_MAX));
             $order->setData(self::DATA_KEY, $rows);
         }
     }

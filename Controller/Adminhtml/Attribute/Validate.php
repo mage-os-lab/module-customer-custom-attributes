@@ -23,6 +23,17 @@ use Magento\Store\Model\WebsiteFactory;
  */
 class Validate extends Attribute implements HttpPostActionInterface
 {
+    /**
+     * Validate constructor.
+     *
+     * @param Context $context
+     * @param EntityContext $entityContext
+     * @param AttributeFactory $attributeFactory
+     * @param Registry $coreRegistry
+     * @param WebsiteFactory $websiteFactory
+     * @param FormProcessor $formProcessor
+     * @param FormData $formDataSerializer
+     */
     public function __construct(
         Context $context,
         EntityContext $entityContext,
@@ -35,6 +46,9 @@ class Validate extends Attribute implements HttpPostActionInterface
         parent::__construct($context, $entityContext, $attributeFactory, $coreRegistry, $websiteFactory);
     }
 
+    /**
+     * Validate the posted attribute form and answer with JSON.
+     */
     public function execute()
     {
         $json = $this->resultFactory->create(ResultFactory::TYPE_JSON);

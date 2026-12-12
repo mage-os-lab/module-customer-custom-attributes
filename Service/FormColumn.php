@@ -22,7 +22,9 @@ class FormColumn
     private const ADMIN_PREFIX = 'adminhtml_';
 
     /**
-     * @param array<string, string> $offered form code => label of the forms the module offers for this entity (translated)
+     * Describe the forms of an attribute for the grid column.
+     *
+     * @param array<string,string> $offered form code => label of the forms the module offers for this entity (translated)
      * @param string[] $forms the form codes of the attribute
      * @return array{items: list<array{label: string, account: bool}>, other: int}
      */

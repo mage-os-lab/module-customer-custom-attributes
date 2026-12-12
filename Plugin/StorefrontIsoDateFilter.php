@@ -21,11 +21,24 @@ use Magento\Framework\App\RequestInterface;
  */
 class StorefrontIsoDateFilter
 {
+    /**
+     * StorefrontIsoDateFilter constructor.
+     *
+     * @param IsoDate $isoDate
+     */
     public function __construct(
         private readonly IsoDate $isoDate
     ) {
     }
 
+    /**
+     * Keep a date the storefront sent in ISO format.
+     *
+     * @param Date $subject
+     * @param mixed $result
+     * @param RequestInterface $request
+     * @return mixed
+     */
     public function afterExtractValue(Date $subject, mixed $result, RequestInterface $request): mixed
     {
         if ($result !== false && $result !== null) {

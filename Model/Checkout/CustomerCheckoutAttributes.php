@@ -50,6 +50,21 @@ class CustomerCheckoutAttributes implements ResetAfterRequestInterface
      */
     private array $values = [];
 
+    /**
+     * CustomerCheckoutAttributes constructor.
+     *
+     * @param FormAttributes $formAttributes
+     * @param CustomerAttributeProvider $attributeProvider
+     * @param AttributeMetadataDataProvider $metadataDataProvider
+     * @param QuoteValueStorage $storage
+     * @param ValueNormalizer $normalizer
+     * @param ValidateRulesBuilder $rulesBuilder
+     * @param VisibilityService $visibility
+     * @param ValueValidator $validator
+     * @param OptionLabels $optionLabels
+     * @param CustomerRepositoryInterface $customerRepository
+     * @param CheckoutPositions $positions
+     */
     public function __construct(
         private readonly FormAttributes $formAttributes,
         private readonly CustomerAttributeProvider $attributeProvider,
@@ -60,7 +75,8 @@ class CustomerCheckoutAttributes implements ResetAfterRequestInterface
         private readonly VisibilityService $visibility,
         private readonly ValueValidator $validator,
         private readonly OptionLabels $optionLabels,
-        private readonly CustomerRepositoryInterface $customerRepository
+        private readonly CustomerRepositoryInterface $customerRepository,
+        private readonly CheckoutPositions $positions
     ) {
     }
 
@@ -89,6 +105,8 @@ class CustomerCheckoutAttributes implements ResetAfterRequestInterface
     }
 
     /**
+     * Get the checkout settings of the customer attributes by code.
+     *
      * @return array<string, array{position: string, sort: int, prefill: bool}> by attribute code
      */
     public function getSettings(): array
@@ -102,6 +120,9 @@ class CustomerCheckoutAttributes implements ResetAfterRequestInterface
     }
 
     /**
+     * Get the codes of the attributes shown at a checkout position.
+     *
+     * @param string $position
      * @return string[] codes of the attributes shown at a position, in checkout order
      */
     public function getCodesForPosition(string $position): array
@@ -117,6 +138,12 @@ class CustomerCheckoutAttributes implements ResetAfterRequestInterface
         return array_column($codes, 'code');
     }
 
+    /**
+     * Whether any attribute is shown at a checkout position.
+     *
+     * @param string $position
+     * @return bool
+     */
     public function hasPosition(string $position): bool
     {
         return $this->getCodesForPosition($position) !== [];
@@ -125,6 +152,7 @@ class CustomerCheckoutAttributes implements ResetAfterRequestInterface
     /**
      * The values stored on the quote, by attribute code.
      *
+     * @param Quote $quote
      * @return array<string, string>
      */
     public function getValues(Quote $quote): array
@@ -137,6 +165,9 @@ class CustomerCheckoutAttributes implements ResetAfterRequestInterface
     }
 
     /**
+     * Turn posted values into the values that are stored.
+     *
+     * @param int $quoteId
      * @return array<string, string>
      */
     private function readValues(int $quoteId): array
@@ -158,6 +189,8 @@ class CustomerCheckoutAttributes implements ResetAfterRequestInterface
     /**
      * Form fields of one position in checkout order, with the stored values and the visibility for the current values.
      *
+     * @param Quote $quote
+     * @param string $position
      * @return list<array<string, mixed>> field arrays as built for the storefront forms, plus "visible"
      */
     public function getFields(Quote $quote, string $position): array
@@ -188,10 +221,12 @@ class CustomerCheckoutAttributes implements ResetAfterRequestInterface
     }
 
     /**
-     * Normalises and stores the submitted values of some attributes. Values of attributes that the rules or the customer
-     * group hide are dropped, also when they belong to another position. Returns the values now on the quote.
+     * Normalises and stores the submitted values of some attributes.
      *
-     * @param array<string, mixed> $submitted raw values by attribute code (only the attributes of the form that was posted)
+     * Values of attributes that the rules or the customer group hide are dropped, also when they belong to another position. Returns the values now on the quote.
+     *
+     * @param Quote $quote
+     * @param array<string,mixed> $submitted raw values by attribute code (only the attributes of the form that was posted)
      * @return array<string, string>
      */
     public function saveValues(Quote $quote, array $submitted): array
@@ -218,8 +253,11 @@ class CustomerCheckoutAttributes implements ResetAfterRequestInterface
     }
 
     /**
-     * Fills the attributes that have no value on the quote yet: the saved value of the logged-in customer when the attribute
-     * is set to prefill, otherwise the attribute's default value. Attributes that already have a value are not touched.
+     * Fills the attributes that have no value on the quote yet: the saved value of the logged-in customer when the attribute is set to prefill, otherwise the attribute's default value.
+     *
+     * Attributes that already have a value are not touched.
+     *
+     * @param Quote $quote
      */
     public function initialize(Quote $quote): void
     {
@@ -259,7 +297,10 @@ class CustomerCheckoutAttributes implements ResetAfterRequestInterface
     }
 
     /**
-     * @param array<string, string>|null $values stored values, read from the quote when omitted
+     * Get the codes that dependency rules and groups leave visible.
+     *
+     * @param Quote $quote
+     * @param array<string,string>|null $values stored values, read from the quote when omitted
      * @return string[]
      */
     public function getVisibleCodes(Quote $quote, ?array $values = null): array
@@ -272,6 +313,7 @@ class CustomerCheckoutAttributes implements ResetAfterRequestInterface
     /**
      * The values that belong on the order: visible attributes with a value.
      *
+     * @param Quote $quote
      * @return array<string, string>
      */
     public function getOrderValues(Quote $quote): array
@@ -287,6 +329,7 @@ class CustomerCheckoutAttributes implements ResetAfterRequestInterface
     /**
      * Messages for the visible attributes: required values and the attribute rules.
      *
+     * @param Quote $quote
      * @param string[]|null $onlyCodes check only these attributes (one position), all when omitted
      * @return string[]
      */
@@ -303,7 +346,7 @@ class CustomerCheckoutAttributes implements ResetAfterRequestInterface
                 continue;
             }
             // A virtual-only cart has no shipping step: attributes placed there cannot be filled in and are not required.
-            if ($quote->isVirtual() && CheckoutPositions::isShippingPosition($settings[$code]['position'] ?? '')) {
+            if ($quote->isVirtual() && $this->positions->isShippingPosition($settings[$code]['position'] ?? '')) {
                 continue;
             }
             $attribute = $user[$code];
@@ -321,6 +364,9 @@ class CustomerCheckoutAttributes implements ResetAfterRequestInterface
         return $messages;
     }
 
+    /**
+     * Forget what was cached during the request.
+     */
     public function _resetState(): void
     {
         $this->codes = null;
@@ -329,6 +375,10 @@ class CustomerCheckoutAttributes implements ResetAfterRequestInterface
     }
 
     /**
+     * Turn a stored value into the value of its form field.
+     *
+     * @param string $input
+     * @param string $stored
      * @return string|list<string>
      */
     private function toFieldValue(string $input, string $stored): string|array

@@ -15,11 +15,18 @@ use Magento\Framework\App\ResourceConnection;
  */
 class RelationStorage
 {
+    /**
+     * RelationStorage constructor.
+     *
+     * @param ResourceConnection $resource
+     */
     public function __construct(private readonly ResourceConnection $resource)
     {
     }
 
     /**
+     * Get all relations with their number of rules.
+     *
      * @return list<array{relation_id: int, name: string, entity_type: string, rule_count: int}>
      */
     public function getAll(): array
@@ -35,10 +42,13 @@ class RelationStorage
             'name' => (string) $row['name'],
             'entity_type' => (string) $row['entity_type'],
             'rule_count' => (int) $row['rule_count'],
-        ], $connection->fetchAll($select));
+        ], array_values($connection->fetchAll($select)));
     }
 
     /**
+     * Load one relation with its rules.
+     *
+     * @param int $relationId
      * @return array{relation_id: int, name: string, entity_type: string, rules: list<array{parent: string, option: string, dependent: string}>}|null
      */
     public function load(int $relationId): ?array
@@ -61,6 +71,9 @@ class RelationStorage
     /**
      * Rules of all relations of an entity, optionally without one relation (the one being edited).
      *
+     * @param int|null $relationId
+     * @param string|null $entity
+     * @param int|null $exceptRelationId
      * @return list<array{parent: string, option: string, dependent: string}>
      */
     public function loadRules(?int $relationId = null, ?string $entity = null, ?int $exceptRelationId = null): array
@@ -85,12 +98,17 @@ class RelationStorage
             'parent' => (string) $row['parent'],
             'option' => (string) $row['option'],
             'dependent' => (string) $row['dependent'],
-        ], $connection->fetchAll($select));
+        ], array_values($connection->fetchAll($select)));
     }
 
     /**
-     * @param list<array{parent: string, option: string, dependent: string}> $rules
-     * @param array<string, int> $attributeIds attribute id by code for every attribute used in the rules
+     * Store a relation and replace its rules.
+     *
+     * @param int|null $relationId
+     * @param string $name
+     * @param string $entity
+     * @param list<array{parent:string,option:string,dependent:string}> $rules
+     * @param array<string,int> $attributeIds attribute id by code for every attribute used in the rules
      * @return int the relation id
      */
     public function save(?int $relationId, string $name, string $entity, array $rules, array $attributeIds): int
@@ -124,6 +142,11 @@ class RelationStorage
         return (int) $relationId;
     }
 
+    /**
+     * Delete a relation.
+     *
+     * @param int $relationId
+     */
     public function delete(int $relationId): void
     {
         $this->resource->getConnection()->delete(

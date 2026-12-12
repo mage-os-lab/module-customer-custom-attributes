@@ -23,6 +23,12 @@ class AddressTextAttributes implements ResetAfterRequestInterface
     /** @var array<string, AbstractAttribute>|null */
     private ?array $shown = null;
 
+    /**
+     * AddressTextAttributes constructor.
+     *
+     * @param AddressAttributeProvider $attributeProvider
+     * @param AttributeMetadataDataProvider $metadataDataProvider
+     */
     public function __construct(
         private readonly AddressAttributeProvider $attributeProvider,
         private readonly AttributeMetadataDataProvider $metadataDataProvider
@@ -30,6 +36,8 @@ class AddressTextAttributes implements ResetAfterRequestInterface
     }
 
     /**
+     * Get the attributes that are part of the address text.
+     *
      * @return array<string, AbstractAttribute> code => attribute
      */
     public function getShown(): array
@@ -62,6 +70,9 @@ class AddressTextAttributes implements ResetAfterRequestInterface
         return array_values(array_diff(array_keys($this->attributeProvider->getUserDefined()), array_keys($this->getShown())));
     }
 
+    /**
+     * Forget what was cached during the request.
+     */
     public function _resetState(): void
     {
         $this->shown = null;

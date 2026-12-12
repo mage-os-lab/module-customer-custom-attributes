@@ -19,12 +19,23 @@ use Magento\Quote\Model\Quote\Address;
  */
 class QuoteAddressLoadAfter implements ObserverInterface
 {
+    /**
+     * QuoteAddressLoadAfter constructor.
+     *
+     * @param AddressAttributeProvider $attributeProvider
+     * @param QuoteAddressValueStorage $storage
+     */
     public function __construct(
         private readonly AddressAttributeProvider $attributeProvider,
         private readonly QuoteAddressValueStorage $storage
     ) {
     }
 
+    /**
+     * Attach the stored values to loaded quote addresses.
+     *
+     * @param Observer $observer
+     */
     public function execute(Observer $observer): void
     {
         $event = $observer->getEvent();

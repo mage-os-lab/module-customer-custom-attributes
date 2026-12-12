@@ -22,27 +22,35 @@ class CustomAttributeList implements CustomAttributeListInterface, ResetAfterReq
     /** @var array<string, \Magento\Customer\Api\Data\AttributeMetadataInterface>|null */
     private ?array $attributes = null;
 
+    /**
+     * CustomAttributeList constructor.
+     *
+     * @param AddressMetadataInterface $addressMetadata
+     */
     public function __construct(private readonly AddressMetadataInterface $addressMetadata)
     {
     }
 
     /**
      * @inheritDoc
+     *
+     * @return \Magento\Customer\Api\Data\AttributeMetadataInterface[]
      */
     public function getAttributes()
     {
         if ($this->attributes === null) {
             $this->attributes = [];
             $metadata = $this->addressMetadata->getCustomAttributesMetadata(AddressInterface::class);
-            if (is_array($metadata)) {
-                foreach ($metadata as $attribute) {
-                    $this->attributes[$attribute->getAttributeCode()] = $attribute;
-                }
+            foreach ((array) $metadata as $attribute) {
+                $this->attributes[$attribute->getAttributeCode()] = $attribute;
             }
         }
         return $this->attributes;
     }
 
+    /**
+     * Forget what was cached during the request.
+     */
     public function _resetState(): void
     {
         $this->attributes = null;

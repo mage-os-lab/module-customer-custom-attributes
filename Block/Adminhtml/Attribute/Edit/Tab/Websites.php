@@ -22,6 +22,16 @@ use Magento\Store\Model\StoreManagerInterface;
  */
 class Websites extends Generic
 {
+    /**
+     * Websites constructor.
+     *
+     * @param Context $context
+     * @param Registry $registry
+     * @param FormFactory $formFactory
+     * @param StoreManagerInterface $storeManager
+     * @param AttributeWebsiteStorage $storage
+     * @param array<string,mixed> $data
+     */
     public function __construct(
         Context $context,
         Registry $registry,
@@ -33,12 +43,20 @@ class Websites extends Generic
         parent::__construct($context, $registry, $formFactory, $data);
     }
 
+    /**
+     * Show the tab only for a saved attribute.
+     *
+     * @return bool
+     */
     public function canShow(): bool
     {
         $attribute = $this->_coreRegistry->registry(AttributeAction::REGISTRY_KEY);
         return $attribute && $attribute->getId() && $attribute->getIsUserDefined() && count($this->storeManager->getWebsites()) > 0;
     }
 
+    /**
+     * Add the per-website settings of the attribute.
+     */
     protected function _prepareForm()
     {
         $attribute = $this->_coreRegistry->registry(AttributeAction::REGISTRY_KEY);

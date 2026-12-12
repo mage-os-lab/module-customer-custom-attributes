@@ -15,7 +15,9 @@ namespace MageOS\CustomerCustomAttributes\Service;
 class ReorderValues
 {
     /**
-     * @param array<int, array<string, mixed>> $snapshotRows rows of the order address (attribute_code, value, ...)
+     * Get the values to set on the quote address of a reorder.
+     *
+     * @param array<int,array<string,mixed>> $snapshotRows rows of the order address (attribute_code, value, ...)
      * @param string[] $existingCodes codes of the address attributes that exist now
      * @return array<string, string> attribute code => raw value
      */

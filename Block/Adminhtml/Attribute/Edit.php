@@ -18,8 +18,17 @@ use Magento\Framework\Registry;
  */
 class Edit extends Container
 {
+    /** @var string */
     protected $_template = 'MageOS_CustomerCustomAttributes::attribute/edit/form.phtml';
 
+    /**
+     * Edit constructor.
+     *
+     * @param Context $context
+     * @param Registry $registry
+     * @param EntityContext $entityContext
+     * @param array<string,mixed> $data
+     */
     public function __construct(
         Context $context,
         private readonly Registry $registry,
@@ -29,6 +38,9 @@ class Edit extends Container
         parent::__construct($context, $data);
     }
 
+    /**
+     * Set up the buttons of the attribute edit page.
+     */
     protected function _construct()
     {
         $this->_objectId = 'attribute_id';
@@ -57,6 +69,9 @@ class Edit extends Container
         }
     }
 
+    /**
+     * Get the title of the edit page.
+     */
     public function getHeaderText()
     {
         $attribute = $this->registry->registry(AttributeAction::REGISTRY_KEY);
@@ -95,11 +110,21 @@ class Edit extends Container
         return $this->getUrl('*/*/save', [EntityContext::REQUEST_PARAM => $this->entityContext->getKey()]);
     }
 
+    /**
+     * Get the URL that validates the form before it is saved.
+     *
+     * @return string
+     */
     public function getValidationUrl(): string
     {
         return $this->getUrl('*/*/validate', [EntityContext::REQUEST_PARAM => $this->entityContext->getKey()]);
     }
 
+    /**
+     * Get the area of the attribute: customer or address.
+     *
+     * @return string
+     */
     public function getEntityKey(): string
     {
         return $this->entityContext->getKey();

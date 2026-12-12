@@ -18,6 +18,25 @@ abstract class Relation extends Action
     public const ADMIN_RESOURCE = 'MageOS_CustomerCustomAttributes::relations';
     public const FORM_SESSION_KEY = 'mageos_cca_relation_form_data';
 
+    /**
+     * Create the admin result page.
+     *
+     * @return Page
+     */
+    protected function createPage(): Page
+    {
+        /** @var Page $page the admin area creates the backend result page */
+        $page = $this->resultFactory->create(\Magento\Framework\Controller\ResultFactory::TYPE_PAGE);
+        return $page;
+    }
+
+    /**
+     * Set the menu, title and breadcrumbs of a relation page.
+     *
+     * @param Page $page
+     * @param string $title
+     * @return Page
+     */
     protected function preparePage(Page $page, string $title): Page
     {
         $page->setActiveMenu('MageOS_CustomerCustomAttributes::relations');

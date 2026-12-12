@@ -26,6 +26,21 @@ use Magento\Framework\Filter\FilterManager;
  */
 class FormProcessor
 {
+    /**
+     * FormProcessor constructor.
+     *
+     * @param InputTypeMap $inputTypes
+     * @param ValidateRulesBuilder $rulesBuilder
+     * @param AttributeCodeValidator $codeValidator
+     * @param ReservedCodeProvider $reservedCodes
+     * @param EavConfig $eavConfig
+     * @param SetFactory $attributeSetFactory
+     * @param FilterManager $filterManager
+     * @param OptionCollectionFactory $optionCollectionFactory
+     * @param AdminOnlyAccess $adminOnly
+     * @param SettingConflicts $conflicts
+     * @param OptionKeyGuard $optionKeyGuard
+     */
     public function __construct(
         private readonly InputTypeMap $inputTypes,
         private readonly ValidateRulesBuilder $rulesBuilder,
@@ -36,12 +51,16 @@ class FormProcessor
         private readonly FilterManager $filterManager,
         private readonly OptionCollectionFactory $optionCollectionFactory,
         private readonly AdminOnlyAccess $adminOnly,
-        private readonly SettingConflicts $conflicts
+        private readonly SettingConflicts $conflicts,
+        private readonly OptionKeyGuard $optionKeyGuard
     ) {
     }
 
     /**
-     * @param array<string, mixed> $post posted form data, with the options already merged in
+     * Turn the posted form into attribute data and collect the errors.
+     *
+     * @param EntityContext $context
+     * @param array<string,mixed> $post posted form data, with the options already merged in
      * @param Attribute|null $existing the attribute being edited, null for a new one
      * @return array{data: array<string, mixed>, errors: string[]}
      */
@@ -65,10 +84,11 @@ class FormProcessor
         $data['is_required'] = empty($post['is_required']) ? 0 : 1;
         $data['is_visible'] = array_key_exists('is_visible', $post) ? ((int) $post['is_visible'] ? 1 : 0) : 1;
         $data['sort_order'] = $this->prepareSortOrder($post['sort_order'] ?? 0, $errors);
-        $data['used_in_forms'] = $context->resolveForms(
+        $forms = $context->resolveForms(
             (array) ($post['used_in_forms'] ?? []),
             $existing !== null ? array_values((array) $existing->getUsedInForms()) : []
         );
+        $data['used_in_forms'] = $forms;
 
         // the core flags of the customer grid: only when the form posted them, so a save from elsewhere keeps what the attribute has
         if ($context->getKey() === EntityDefinitions::CUSTOMER) {
@@ -80,7 +100,7 @@ class FormProcessor
         }
 
         if ($context->getKey() === EntityDefinitions::CUSTOMER
-            && $this->adminOnly->conflictsWithRequired(!empty($post['admin_only']), (bool) $data['is_required'], $data['used_in_forms'])
+            && $this->adminOnly->conflictsWithRequired(!empty($post['admin_only']), (bool) $data['is_required'], $forms)
         ) {
             $errors[] = (string) __('An attribute the customer cannot change cannot be required in the registration or account forms.');
         }
@@ -90,7 +110,7 @@ class FormProcessor
                 !empty($post['checkout_save_to_account']),
                 (new \MageOS\CustomerCustomAttributes\Service\EmailTypes())->normalize($post['show_in_email'] ?? null) !== [],
                 (string) ($post['save_on_order'] ?? '1') !== '0',
-                $data['used_in_forms']
+                $forms
             ) as $message) {
                 $errors[] = (string) __($message);
             }
@@ -112,7 +132,7 @@ class FormProcessor
                 $ownIds = $existing !== null && $existing->getId()
                     ? $this->optionCollectionFactory->create()->setAttributeFilter((int) $existing->getId())->getAllIds()
                     : [];
-                if (OptionKeyGuard::foreignIds($options, $ownIds) !== []) {
+                if ($this->optionKeyGuard->foreignIds($options, $ownIds) !== []) {
                     $errors[] = (string) __('The options do not belong to this attribute. Reload the page and try again.');
                 }
                 $data['option'] = $options;
@@ -139,6 +159,11 @@ class FormProcessor
     }
 
     /**
+     * Check the code and input type of a new attribute.
+     *
+     * @param EntityContext $context
+     * @param string $code
+     * @param string $inputType
      * @param string[] $errors
      */
     private function validateNewAttribute(EntityContext $context, string $code, string $inputType, array &$errors): void
@@ -149,7 +174,7 @@ class FormProcessor
 
         $codeError = $this->codeValidator->validate($code, $context->getMaxCodeLength(), $this->reservedCodes->get($context->getKey()));
         if ($codeError !== null) {
-            $errors[] = (string) __($codeError);
+            $errors[] = (string) __($codeError['message'], ...$codeError['args']);
             return;
         }
 
@@ -160,6 +185,8 @@ class FormProcessor
     }
 
     /**
+     * Clean the posted store labels.
+     *
      * @param mixed $labels store id => label
      * @param string[] $errors
      * @return array<int|string, string>
@@ -178,7 +205,11 @@ class FormProcessor
     }
 
     /**
+     * Check and convert the sort order.
+     *
+     * @param mixed $value
      * @param string[] $errors
+     * @return int
      */
     private function prepareSortOrder(mixed $value, array &$errors): int
     {
@@ -193,7 +224,11 @@ class FormProcessor
     }
 
     /**
-     * @param array<string, mixed> $post
+     * Read the default value field that belongs to the input type.
+     *
+     * @param string $inputType
+     * @param array<string,mixed> $post
+     * @return string|null
      */
     private function prepareDefaultValue(string $inputType, array $post): ?string
     {
@@ -207,7 +242,7 @@ class FormProcessor
     /**
      * Every kept option needs a unique, non-empty admin label, and a dropdown needs at least one option.
      *
-     * @param array<string, mixed> $options
+     * @param array<string,mixed> $options
      * @param string[] $errors
      */
     private function validateOptions(array $options, array &$errors): void

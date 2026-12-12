@@ -14,6 +14,9 @@ use Magento\Backend\Block\Widget\Tabs as WidgetTabs;
  */
 class Tabs extends WidgetTabs
 {
+    /**
+     * Set up the tabs container.
+     */
     protected function _construct()
     {
         parent::_construct();
@@ -22,6 +25,9 @@ class Tabs extends WidgetTabs
         $this->setTitle(__('Attribute Information'));
     }
 
+    /**
+     * Add the tabs before they are rendered.
+     */
     protected function _beforeToHtml()
     {
         $this->addTab('main', [

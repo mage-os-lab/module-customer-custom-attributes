@@ -23,12 +23,16 @@ use PHPUnit\Framework\TestCase;
  */
 class EavDataRequiredForHiddenAttributeTest extends TestCase
 {
-    /** what core's validator reads while the plugin lets it run: the website override first, like Eav\Model\Attribute */
+    /**
+     * What core's validator reads while the plugin lets it run: the website override first, like Eav\Model\Attribute
+     *
+     * @var int|null
+     */
     private ?int $requiredDuringValidation = null;
 
     /**
      * @param string[] $visible the codes the rules leave visible
-     * @param array<string, int|null> $flags is_required / scope_is_required of the loaded attribute
+     * @param array<string,int|null> $flags is_required / scope_is_required of the loaded attribute
      */
     private function subject(array $visible, array $flags, string $type = 'customer'): array
     {
@@ -76,7 +80,8 @@ class EavDataRequiredForHiddenAttributeTest extends TestCase
                 $this->createStub(AddressAttributeProvider::class),
                 $customerAttributes,
                 $visibility,
-                new ValueNormalizer()
+                new ValueNormalizer(),
+                new \MageOS\CustomerCustomAttributes\Model\Attribute\RequiredFlag()
             ),
             $subject,
             $attribute,
@@ -118,9 +123,7 @@ class EavDataRequiredForHiddenAttributeTest extends TestCase
         [$plugin, $subject, $attribute] = $this->subject([], ['is_required' => 1, 'scope_is_required' => 1]);
 
         try {
-            $plugin->aroundValidateValue($subject, static function () {
-                throw new \RuntimeException('validation failed');
-            }, false);
+            $plugin->aroundValidateValue($subject, $this->failing(new \RuntimeException('validation failed')), false);
             $this->fail('the exception passes through');
         } catch (\RuntimeException) {
         }
@@ -154,5 +157,12 @@ class EavDataRequiredForHiddenAttributeTest extends TestCase
         $this->validate($plugin, $subject, false);
 
         $this->assertSame(1, $this->requiredDuringValidation);
+    }
+
+    private function failing(\Throwable $error): \Closure
+    {
+        return static function () use ($error): never {
+            throw $error;
+        };
     }
 }

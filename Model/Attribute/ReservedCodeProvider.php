@@ -42,27 +42,38 @@ class ReservedCodeProvider
     /** @var array<string, string[]> */
     private array $cache = [];
 
-    public function __construct(private readonly ResourceConnection $resource)
-    {
+    /**
+     * ReservedCodeProvider constructor.
+     *
+     * @param ResourceConnection $resource
+     * @param AttributeCodeValidator $codeValidator
+     */
+    public function __construct(
+        private readonly ResourceConnection $resource,
+        private readonly AttributeCodeValidator $codeValidator
+    ) {
     }
 
     /**
+     * Get the attribute codes that are already taken in an area.
+     *
+     * @param string $entityKey
      * @return string[]
      */
     public function get(string $entityKey): array
     {
         if (!isset($this->cache[$entityKey])) {
-            $codes = self::ALWAYS;
+            $parts = [self::ALWAYS];
             foreach (self::TABLES[$entityKey] ?? [] as $table => $connectionName) {
                 $connection = $this->resource->getConnection($connectionName);
                 $columns = array_keys($connection->describeTable($this->resource->getTableName($table, $connectionName)));
-                $codes = array_merge($codes, $columns);
+                $parts[] = $columns;
                 $prefix = self::PREFIXED[$entityKey][$table] ?? '';
                 if ($prefix !== '') {
-                    $codes = array_merge($codes, AttributeCodeValidator::prefixedColumnCodes($columns, $prefix));
+                    $parts[] = $this->codeValidator->prefixedColumnCodes($columns, $prefix);
                 }
             }
-            $this->cache[$entityKey] = array_values(array_unique($codes));
+            $this->cache[$entityKey] = array_values(array_unique(array_merge(...$parts)));
         }
         return $this->cache[$entityKey];
     }

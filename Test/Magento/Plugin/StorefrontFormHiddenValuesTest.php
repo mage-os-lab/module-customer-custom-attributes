@@ -29,7 +29,7 @@ class StorefrontFormHiddenValuesTest extends TestCase
     private array $groups = [];
 
     /**
-     * @param array<string, AbstractAttribute>|null $customerAttributeList the customer attributes (null: the same two as the address)
+     * @param array<string,AbstractAttribute>|null $customerAttributeList the customer attributes (null: the same two as the address)
      */
     private function plugin(string $action, array $posted, string $method = 'POST', ?array $customerAttributeList = null): StorefrontFormHiddenValues
     {

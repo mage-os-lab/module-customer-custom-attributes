@@ -16,6 +16,9 @@ use Magento\Framework\Controller\ResultFactory;
  */
 class Delete extends Attribute implements HttpPostActionInterface
 {
+    /**
+     * Delete one attribute.
+     */
     public function execute()
     {
         $redirect = $this->resultFactory->create(ResultFactory::TYPE_REDIRECT);

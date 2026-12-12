@@ -35,8 +35,8 @@ class FormProcessorValidationTest extends TestCase
     private array $storedForms = [];
 
     /**
-     * @param array<string, mixed> $post
-     * @param array{code?: string, input?: string, forms?: string[]}|null $existing the edited attribute, null for a new one
+     * @param array<string,mixed> $post
+     * @param array{code?:string,input?:string,forms?:string[]}|null $existing the edited attribute, null for a new one
      * @param bool $codeTaken an attribute with the posted code exists already
      * @param string[] $ownOptionIds the option ids of the edited attribute
      * @return array{data: array<string, mixed>, errors: string[]}
@@ -88,7 +88,7 @@ class FormProcessorValidationTest extends TestCase
 
         $processor = new FormProcessor(
             new InputTypeMap(),
-            new ValidateRulesBuilder(),
+            new ValidateRulesBuilder(new \MageOS\CustomerCustomAttributes\Service\EmailTypes(), new \MageOS\CustomerCustomAttributes\Service\CheckoutPositions()),
             new AttributeCodeValidator(),
             $this->createStub(ReservedCodeProvider::class),
             $eavConfig,
@@ -96,7 +96,8 @@ class FormProcessorValidationTest extends TestCase
             $filter,
             $optionFactory,
             new AdminOnlyAccess(),
-            new SettingConflicts()
+            new SettingConflicts(),
+            new \MageOS\CustomerCustomAttributes\Service\OptionKeyGuard()
         );
         return $processor->process($context, $post + ['frontend_label' => ['Tax code']], $attribute);
     }

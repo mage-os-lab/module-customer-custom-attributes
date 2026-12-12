@@ -11,7 +11,6 @@ use MageOS\CustomerCustomAttributes\Controller\Adminhtml\Relation;
 use MageOS\CustomerCustomAttributes\Model\ResourceModel\RelationStorage;
 use Magento\Backend\App\Action\Context;
 use Magento\Framework\App\Action\HttpGetActionInterface;
-use Magento\Framework\Controller\ResultFactory;
 use MageOS\CustomerCustomAttributes\Model\Dependency\RelationFormWarnings;
 use Magento\Framework\Registry;
 
@@ -19,6 +18,14 @@ class Edit extends Relation implements HttpGetActionInterface
 {
     public const REGISTRY_KEY = 'mageos_cca_relation';
 
+    /**
+     * Edit constructor.
+     *
+     * @param Context $context
+     * @param RelationStorage $storage
+     * @param Registry $registry
+     * @param RelationFormWarnings $warnings
+     */
     public function __construct(
         Context $context,
         private readonly RelationStorage $storage,
@@ -28,6 +35,9 @@ class Edit extends Relation implements HttpGetActionInterface
         parent::__construct($context);
     }
 
+    /**
+     * Show the edit page of a relation.
+     */
     public function execute()
     {
         $id = (int) $this->getRequest()->getParam('relation_id');
@@ -44,13 +54,15 @@ class Edit extends Relation implements HttpGetActionInterface
         }
         // Rules that cannot work because the parent is not in a form where the dependent is shown (also when the forms changed later).
         if ($relation !== null && empty($posted)) {
-            foreach ($this->warnings->forRules((string) ($relation['entity_type'] ?? ''), (array) ($relation['rules'] ?? [])) as $warning) {
+            /** @var list<array{parent: string, option: string, dependent: string}> $rules as loaded from the storage */
+            $rules = (array) ($relation['rules'] ?? []);
+            foreach ($this->warnings->forRules((string) ($relation['entity_type'] ?? ''), $rules) as $warning) {
                 $this->messageManager->addWarningMessage($warning);
             }
         }
         $this->registry->register(self::REGISTRY_KEY, $relation ?? ['relation_id' => 0, 'name' => '', 'entity_type' => '', 'rules' => []]);
 
         $title = $id ? (string) __('Edit Relation') : (string) __('New Relation');
-        return $this->preparePage($this->resultFactory->create(ResultFactory::TYPE_PAGE), $title);
+        return $this->preparePage($this->createPage(), $title);
     }
 }

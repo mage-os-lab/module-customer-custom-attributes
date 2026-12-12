@@ -19,6 +19,13 @@ use Psr\Log\LoggerInterface;
  */
 class AddressRendererCustomAttributes
 {
+    /**
+     * AddressRendererCustomAttributes constructor.
+     *
+     * @param EntryProvider $entryProvider
+     * @param AddressTextBuilder $textBuilder
+     * @param LoggerInterface $logger
+     */
     public function __construct(
         private readonly EntryProvider $entryProvider,
         private readonly AddressTextBuilder $textBuilder,
@@ -27,9 +34,12 @@ class AddressRendererCustomAttributes
     }
 
     /**
-     * @param array<string, mixed> $addressAttributes
-     * @param mixed $format
+     * Append the custom attribute lines to a rendered address.
+     *
+     * @param DefaultRenderer $subject
      * @param mixed $result
+     * @param mixed $addressAttributes the address values, an array in core
+     * @param mixed $format
      * @return mixed
      */
     public function afterRenderArray(DefaultRenderer $subject, $result, $addressAttributes, $format = null)
@@ -44,7 +54,7 @@ class AddressRendererCustomAttributes
             }
             $type = $subject->getType();
             // An escaped (HTML) format with its own code, such as Hyvä Checkout's hyva_checkout_shipping, gets escaped html lines.
-            $format = AddressTextBuilder::formatFor((string) $type->getCode(), (bool) $type->getEscapeHtml());
+            $format = $this->textBuilder->formatFor((string) $type->getCode(), (bool) $type->getEscapeHtml());
             return $result . $this->textBuilder->build($format, $entries, $result);
         } catch (\Throwable $e) {
             $this->logger->warning('[MageOS_CustomerCustomAttributes] could not add custom attributes to the address text: ' . $e->getMessage());

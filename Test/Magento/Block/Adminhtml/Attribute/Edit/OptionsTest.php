@@ -60,7 +60,7 @@ class OptionsTest extends TestCase
     }
 
     /**
-     * @param array<int, array{value: mixed, label: string}> $options
+     * @param array<int,array{value:mixed,label:string}> $options
      */
     private function attribute(string $input, ?string $sourceModel, array $options = []): AbstractAttribute
     {

@@ -24,6 +24,15 @@ class MetadataFormRequiredForHiddenAttribute
 {
     private const ENTITY_TYPES = ['customer' => EntityDefinitions::CUSTOMER, 'customer_address' => EntityDefinitions::ADDRESS];
 
+    /**
+     * MetadataFormRequiredForHiddenAttribute constructor.
+     *
+     * @param AddressAttributeProvider $addressAttributes
+     * @param CustomerAttributeProvider $customerAttributes
+     * @param VisibilityService $visibility
+     * @param ValueNormalizer $normalizer
+     * @param AdminQuoteSession $quoteSession
+     */
     public function __construct(
         private readonly AddressAttributeProvider $addressAttributes,
         private readonly CustomerAttributeProvider $customerAttributes,
@@ -34,6 +43,10 @@ class MetadataFormRequiredForHiddenAttribute
     }
 
     /**
+     * Do not require a value for a hidden attribute.
+     *
+     * @param AbstractData $subject
+     * @param callable $proceed
      * @param mixed $value
      * @return bool|string[]
      */
@@ -64,7 +77,13 @@ class MetadataFormRequiredForHiddenAttribute
     }
 
     /**
-     * @param array<string, \Magento\Eav\Model\Entity\Attribute\AbstractAttribute> $attributes the user-defined attributes of the entity
+     * Whether the attribute is visible for the submitted values.
+     *
+     * @param AbstractData $subject
+     * @param string $entityKey
+     * @param array<string,\Magento\Eav\Model\Entity\Attribute\AbstractAttribute> $attributes the user-defined attributes of the entity
+     * @param string $code
+     * @return bool
      */
     private function isVisible(AbstractData $subject, string $entityKey, array $attributes, string $code): bool
     {
@@ -86,6 +105,9 @@ class MetadataFormRequiredForHiddenAttribute
 
     /**
      * The data model keeps the entity type ("customer" or "customer_address") in a protected property without a getter.
+     *
+     * @param AbstractData $subject
+     * @return string
      */
     private function entityTypeCode(AbstractData $subject): string
     {

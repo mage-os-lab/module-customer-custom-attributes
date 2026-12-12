@@ -12,6 +12,7 @@ use PHPUnit\Framework\TestCase;
 
 class AdditionalInformationTest extends TestCase
 {
+    /** @var AdditionalInformation */
     private AdditionalInformation $info;
 
     protected function setUp(): void

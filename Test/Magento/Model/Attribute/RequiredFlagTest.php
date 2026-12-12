@@ -29,7 +29,7 @@ class RequiredFlagTest extends TestCase
     {
         $attribute = $this->attribute(['is_required' => 0, 'scope_is_required' => 1]);
 
-        RequiredFlag::relax($attribute);
+        (new RequiredFlag())->relax($attribute);
 
         $this->assertEquals(0, $attribute->getIsRequired(), 'the website override no longer makes it required');
         $this->assertEquals(0, $attribute->getData('is_required'));
@@ -40,7 +40,7 @@ class RequiredFlagTest extends TestCase
     {
         $attribute = $this->attribute(['is_required' => 1]);
 
-        $saved = RequiredFlag::relax($attribute);
+        $saved = (new RequiredFlag())->relax($attribute);
 
         $this->assertEquals(0, $attribute->getIsRequired());
         $this->assertFalse($attribute->hasData('scope_is_required') && $attribute->getData('scope_is_required') !== null, 'no override is invented');
@@ -52,7 +52,7 @@ class RequiredFlagTest extends TestCase
     {
         $attribute = $this->attribute($data);
 
-        RequiredFlag::restore($attribute, RequiredFlag::relax($attribute));
+        (new RequiredFlag())->restore($attribute, (new RequiredFlag())->relax($attribute));
 
         foreach (['is_required', 'scope_is_required'] as $key) {
             $this->assertSame($data[$key] ?? null, $attribute->getData($key), $key);

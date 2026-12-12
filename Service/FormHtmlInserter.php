@@ -13,6 +13,13 @@ namespace MageOS\CustomerCustomAttributes\Service;
  */
 class FormHtmlInserter
 {
+    /**
+     * Insert fields before the buttons of a form.
+     *
+     * @param string $html
+     * @param string $fields
+     * @return string
+     */
     public function beforeButtons(string $html, string $fields): string
     {
         if ($fields === '') {
@@ -25,6 +32,14 @@ class FormHtmlInserter
         return $position === false ? $html . $fields : $this->insertAt($html, $fields, $position);
     }
 
+    /**
+     * Insert fields at a position of the HTML.
+     *
+     * @param string $html
+     * @param string $fields
+     * @param int $position
+     * @return string
+     */
     private function insertAt(string $html, string $fields, int $position): string
     {
         return substr($html, 0, $position) . $fields . substr($html, $position);

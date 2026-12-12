@@ -26,6 +26,7 @@ class FormColumnTest extends TestCase
         'mageos_address_text' => 'Address Text',
     ];
 
+    /** @var FormColumn */
     private FormColumn $column;
 
     protected function setUp(): void

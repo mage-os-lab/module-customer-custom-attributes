@@ -38,15 +38,16 @@ use PHPUnit\Framework\TestCase;
  */
 class QuoteSubmitBeforeTest extends TestCase
 {
+    /** @var DataObject|null */
     private ?DataObject $order = null;
 
     /**
-     * @param array<string, array<string, mixed>> $rulesByCode validate rules of every attribute, by code
-     * @param array<string, string> $values the values the customer has
+     * @param array<string,array<string,mixed>> $rulesByCode validate rules of every attribute, by code
+     * @param array<string,string> $values the values the customer has
      * @param string[] $checkoutCodes attributes shown in the checkout
      * @param string[] $messages what the checkout validation reports
-     * @param array<string, string> $quoteData data on the quote (the admin order create form puts customer_<code> there)
-     * @param array<string, string> $typed the values typed in the checkout sections (on the quote)
+     * @param array<string,string> $quoteData data on the quote (the admin order create form puts customer_<code> there)
+     * @param array<string,string> $typed the values typed in the checkout sections (on the quote)
      * @param bool $companionOn the companion module with the checkout sections is enabled
      * @param bool|null $otherCheckout another checkout's source of CheckoutSections: whether it reports the sections (null: none)
      * @return list<array<string, mixed>> the snapshot rows put on the order
@@ -100,7 +101,7 @@ class QuoteSubmitBeforeTest extends TestCase
             $checkout,
             $state,
             new CheckoutSections($state, $modules, $otherCheckout === null ? [] : ['other' => $this->source($otherCheckout)]),
-            new ValidateRulesBuilder()
+            new ValidateRulesBuilder(new \MageOS\CustomerCustomAttributes\Service\EmailTypes(), new \MageOS\CustomerCustomAttributes\Service\CheckoutPositions())
         );
         $order = $this->order = new DataObject(['store_id' => 1]);
         // the quote's customer fields are magic getters: a real quote without its constructor reads them from its data
@@ -112,7 +113,7 @@ class QuoteSubmitBeforeTest extends TestCase
     }
 
     /**
-     * @param list<array<string, mixed>> $rows
+     * @param list<array<string,mixed>> $rows
      * @return array<string, mixed> value by attribute code
      */
     private function valuesOf(array $rows): array
@@ -121,7 +122,7 @@ class QuoteSubmitBeforeTest extends TestCase
     }
 
     /**
-     * @param list<array<string, mixed>> $rows
+     * @param list<array<string,mixed>> $rows
      * @return string[]
      */
     private function codes(array $rows): array

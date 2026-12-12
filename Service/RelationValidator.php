@@ -28,11 +28,14 @@ class RelationValidator
     public const MSG_CIRCLE = 'The rules form a circle: an attribute would depend on itself through other attributes (%1).';
 
     /**
+     * Get the errors of a relation.
+     *
+     * @param string $name
      * @param string $entity "customer" or "address" ('' when not chosen)
-     * @param list<array{parent: string, option: string, dependent: string}> $rules the rows of this relation
-     * @param array<string, string[]> $parentOptions allowed option values by code of the attributes that may be parents
+     * @param array<array{parent:string,option:string,dependent:string}> $rules the rows of this relation
+     * @param array<string,string[]> $parentOptions allowed option values by code of the attributes that may be parents
      * @param string[] $dependentCodes codes of the attributes that may be dependents
-     * @param list<array{parent: string, option: string, dependent: string}> $otherRules rules of the other relations of the entity
+     * @param list<array{parent:string,option:string,dependent:string}> $otherRules rules of the other relations of the entity
      * @return list<array{message: string, args: list<string>}>
      */
     public function validate(
@@ -93,7 +96,9 @@ class RelationValidator
     }
 
     /**
-     * @param list<array{parent: string, option: string, dependent: string}> $rules
+     * Find a circle in the dependency rules.
+     *
+     * @param array<array{parent:string,option:string,dependent:string}> $rules
      * @return string[]|null the codes of a circle (first code repeated at the end), null when there is none
      */
     private function findCircle(array $rules): ?array
@@ -111,7 +116,9 @@ class RelationValidator
             foreach (array_keys($edges[$code] ?? []) as $next) {
                 if (($state[$next] ?? 0) === 1) {
                     $start = array_search($next, $path, true);
-                    return array_merge(array_slice($path, (int) $start), [$next]);
+                    $circle = array_slice($path, (int) $start);
+                    $circle[] = $next;
+                    return $circle;
                 }
                 if (!isset($state[$next]) && ($found = $visit($next)) !== null) {
                     return $found;

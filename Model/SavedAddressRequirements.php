@@ -19,6 +19,14 @@ use Magento\Customer\Api\Data\AddressInterface;
  */
 class SavedAddressRequirements
 {
+    /**
+     * SavedAddressRequirements constructor.
+     *
+     * @param AddressAttributeProvider $attributeProvider
+     * @param AddressValueValidator $validator
+     * @param VisibilityService $visibility
+     * @param ValueNormalizer $normalizer
+     */
     public function __construct(
         private readonly AddressAttributeProvider $attributeProvider,
         private readonly AddressValueValidator $validator,
@@ -28,6 +36,11 @@ class SavedAddressRequirements
     }
 
     /**
+     * Get the required values a saved address does not have.
+     *
+     * @param AddressInterface $address
+     * @param int|null $groupId
+     * @param int|string|null $storeId
      * @return list<array{code: string, label: string, editable: bool}> the missing attributes, in attribute order; "editable" when the
      *         address book form shows the attribute (otherwise only a new address typed at the checkout can have a value)
      */

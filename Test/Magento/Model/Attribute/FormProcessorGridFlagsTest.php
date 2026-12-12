@@ -31,7 +31,7 @@ class FormProcessorGridFlagsTest extends TestCase
     private const FLAGS = ['is_used_in_grid', 'is_visible_in_grid', 'is_filterable_in_grid', 'is_searchable_in_grid'];
 
     /**
-     * @param array<string, mixed> $post
+     * @param array<string,mixed> $post
      * @return array<string, mixed> the attribute data the processor returns
      */
     private function data(string $entity, array $post): array
@@ -40,7 +40,7 @@ class FormProcessorGridFlagsTest extends TestCase
         $filter->method('__call')->willReturnCallback(static fn (string $name, array $arguments) => $arguments[0] ?? '');
         $processor = new FormProcessor(
             new InputTypeMap(),
-            new ValidateRulesBuilder(),
+            new ValidateRulesBuilder(new \MageOS\CustomerCustomAttributes\Service\EmailTypes(), new \MageOS\CustomerCustomAttributes\Service\CheckoutPositions()),
             new AttributeCodeValidator(),
             $this->createStub(ReservedCodeProvider::class),
             $this->createStub(EavConfig::class),
@@ -48,7 +48,8 @@ class FormProcessorGridFlagsTest extends TestCase
             $filter,
             $this->createStub(OptionCollectionFactory::class),
             new AdminOnlyAccess(),
-            new SettingConflicts()
+            new SettingConflicts(),
+            new \MageOS\CustomerCustomAttributes\Service\OptionKeyGuard()
         );
         $context = $this->createStub(EntityContext::class);
         $context->method('resolveForms')->willReturn(['adminhtml_customer']);

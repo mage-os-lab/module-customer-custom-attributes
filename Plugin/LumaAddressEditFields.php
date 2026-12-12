@@ -19,11 +19,23 @@ class LumaAddressEditFields
 {
     private const CHILD_ALIAS = 'mageos_cca_luma_address_attributes';
 
+    /**
+     * LumaAddressEditFields constructor.
+     *
+     * @param FormHtmlInserter $inserter
+     */
     public function __construct(
         private readonly FormHtmlInserter $inserter
     ) {
     }
 
+    /**
+     * Insert the custom fields into the Luma address form.
+     *
+     * @param Edit $subject
+     * @param string $result
+     * @return string
+     */
     public function afterToHtml(Edit $subject, string $result): string
     {
         $fields = $subject->getChildHtml(self::CHILD_ALIAS);

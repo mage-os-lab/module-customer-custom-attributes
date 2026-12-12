@@ -12,6 +12,7 @@ use PHPUnit\Framework\TestCase;
 
 class RelationValidatorTest extends TestCase
 {
+    /** @var RelationValidator */
     private RelationValidator $validator;
 
     /** @var array<string, string[]> */

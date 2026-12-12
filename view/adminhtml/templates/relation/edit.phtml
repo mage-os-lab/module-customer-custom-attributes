@@ -17,7 +17,7 @@ $entity = (string) ($relation['entity_type'] ?? '');
 ?>
 <form id="mageos-cca-relation-form" action="<?= $escaper->escapeUrl($block->getUrl('*/*/save')) ?>" method="post">
     <input type="hidden" name="form_key" value="<?= $escaper->escapeHtmlAttr($block->getFormKey()) ?>"/>
-    <input type="hidden" name="relation_id" value="<?= $id ?>"/>
+    <input type="hidden" name="relation_id" value="<?= (int) $id ?>"/>
     <input type="hidden" name="back" id="mageos-cca-relation-back" value=""/>
 
     <div class="page-main-actions">
@@ -80,10 +80,10 @@ $entity = (string) ($relation['entity_type'] ?? '');
 <?php if ($id): ?>
 <form id="mageos-cca-relation-delete-form" action="<?= $escaper->escapeUrl($block->getUrl('*/*/delete')) ?>" method="post">
     <input type="hidden" name="form_key" value="<?= $escaper->escapeHtmlAttr($block->getFormKey()) ?>"/>
-    <input type="hidden" name="relation_id" value="<?= $id ?>"/>
+    <input type="hidden" name="relation_id" value="<?= (int) $id ?>"/>
 </form>
 <?php endif; ?>
-<?php ob_start(); ?>
+<?php ob_start(); // phpcs:ignore Magento2.Functions.DiscouragedFunction -- buffered so the renderer can add the CSP nonce ?>
 (function () {
     var attributes = <?= /* @noEscape */ $block->getAttributeDataJson() ?>;
     var rules = <?= /* @noEscape */ json_encode($relation['rules'] ?? [], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;

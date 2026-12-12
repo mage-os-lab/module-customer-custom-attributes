@@ -16,6 +16,10 @@ use Magento\Eav\Model\Entity\Attribute\AbstractAttribute;
 class OptionLabels
 {
     /**
+     * Get the option labels of an attribute by value.
+     *
+     * @param AbstractAttribute $attribute
+     * @param int|string|null $storeId
      * @return array<string, string>
      */
     public function forAttribute(AbstractAttribute $attribute, int|string|null $storeId = null): array

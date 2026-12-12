@@ -19,11 +19,18 @@ class OrderValueStorage
     private const CONNECTION = 'sales';
     private const COLUMNS = ['attribute_code', 'attribute_label', 'input_type', 'value', 'value_label'];
 
+    /**
+     * OrderValueStorage constructor.
+     *
+     * @param ResourceConnection $resource
+     */
     public function __construct(private readonly ResourceConnection $resource)
     {
     }
 
     /**
+     * Load the value rows of orders.
+     *
      * @param int[] $orderIds
      * @return array<int, list<array<string, string|null>>> rows by order id
      */
@@ -49,7 +56,10 @@ class OrderValueStorage
     }
 
     /**
-     * @param list<array<string, string|null>> $rows
+     * Store the value rows of an order.
+     *
+     * @param int $orderId
+     * @param list<array<string,string|null>> $rows
      */
     public function save(int $orderId, array $rows): void
     {

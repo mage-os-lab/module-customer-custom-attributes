@@ -16,11 +16,19 @@ class AttributeGroupStorage
 {
     private const TABLE = 'mageos_cca_attribute_group';
 
+    /**
+     * AttributeGroupStorage constructor.
+     *
+     * @param ResourceConnection $resource
+     */
     public function __construct(private readonly ResourceConnection $resource)
     {
     }
 
     /**
+     * Load the customer groups of an attribute.
+     *
+     * @param int $attributeId
      * @return int[]
      */
     public function load(int $attributeId): array
@@ -35,6 +43,9 @@ class AttributeGroupStorage
     }
 
     /**
+     * Replace the customer groups of an attribute.
+     *
+     * @param int $attributeId
      * @param int[] $groupIds replaces the stored list; empty removes the restriction
      */
     public function save(int $attributeId, array $groupIds): void

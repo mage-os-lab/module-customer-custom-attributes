@@ -45,8 +45,8 @@ class AddAdditionalInformationToEmailsTest extends TestCase
     }
 
     /**
-     * @param array<string, array<string, mixed>> $rulesByCode
-     * @param array<string, mixed> $orderData
+     * @param array<string,array<string,mixed>> $rulesByCode
+     * @param array<string,mixed> $orderData
      */
     private function transport(string $event, array $rulesByCode, array $orderData, bool $insert = true, ?object $sender = null, ?Emulation $emulation = null): DataObject
     {
@@ -62,7 +62,7 @@ class AddAdditionalInformationToEmailsTest extends TestCase
         $transport = new DataObject(['order' => new DataObject($orderData)]);
         $config = $this->createStub(ScopeConfigInterface::class);
         $config->method('isSetFlag')->willReturn($insert);
-        (new AddAdditionalInformationToEmails($provider, new ValidateRulesBuilder(), new AdminOnlyAccess(), new AdditionalInformation(), $config, $emulation ?? $this->createStub(Emulation::class)))
+        (new AddAdditionalInformationToEmails($provider, new ValidateRulesBuilder(new \MageOS\CustomerCustomAttributes\Service\EmailTypes(), new \MageOS\CustomerCustomAttributes\Service\CheckoutPositions()), new AdminOnlyAccess(), new AdditionalInformation(), $config, $emulation ?? $this->createStub(Emulation::class)))
             ->execute(new Observer(['event' => new Event(['name' => $event]), 'sender' => $sender, 'transportObject' => $transport]));
 
         return $transport;

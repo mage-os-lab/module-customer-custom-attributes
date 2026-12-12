@@ -20,6 +20,15 @@ use Magento\Framework\Registry;
  */
 class Advanced extends Generic
 {
+    /**
+     * Advanced constructor.
+     *
+     * @param Context $context
+     * @param Registry $registry
+     * @param FormFactory $formFactory
+     * @param ValidateRulesBuilder $rulesBuilder
+     * @param array<string,mixed> $data
+     */
     public function __construct(
         Context $context,
         Registry $registry,
@@ -30,6 +39,9 @@ class Advanced extends Generic
         parent::__construct($context, $registry, $formFactory, $data);
     }
 
+    /**
+     * Add the fields of the storefront properties tab.
+     */
     protected function _prepareForm()
     {
         $attribute = $this->_coreRegistry->registry(AttributeAction::REGISTRY_KEY);

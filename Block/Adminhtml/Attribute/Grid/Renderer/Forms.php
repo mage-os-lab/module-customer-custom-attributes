@@ -16,6 +16,11 @@ use Magento\Framework\DataObject;
  */
 class Forms extends AbstractRenderer
 {
+    /**
+     * Render the forms an attribute is shown in.
+     *
+     * @param DataObject $row
+     */
     public function render(DataObject $row)
     {
         $view = $row->getData('mageos_forms_view');

@@ -38,6 +38,20 @@ class QuoteSubmitBefore implements ObserverInterface
 {
     public const DATA_KEY = 'mageos_cca_customer_values';
 
+    /**
+     * QuoteSubmitBefore constructor.
+     *
+     * @param CustomerAttributeProvider $attributeProvider
+     * @param CustomerRepositoryInterface $customerRepository
+     * @param SnapshotRowBuilder $rowBuilder
+     * @param ValueNormalizer $normalizer
+     * @param OptionLabels $optionLabels
+     * @param VisibilityService $visibility
+     * @param CustomerCheckoutAttributes $checkoutAttributes
+     * @param State $appState
+     * @param CheckoutSections $checkoutSections
+     * @param ValidateRulesBuilder $rulesBuilder
+     */
     public function __construct(
         private readonly CustomerAttributeProvider $attributeProvider,
         private readonly CustomerRepositoryInterface $customerRepository,
@@ -52,6 +66,11 @@ class QuoteSubmitBefore implements ObserverInterface
     ) {
     }
 
+    /**
+     * Collect the value rows of the order that is being placed.
+     *
+     * @param Observer $observer
+     */
     public function execute(Observer $observer): void
     {
         $order = $observer->getEvent()->getOrder();
@@ -122,6 +141,11 @@ class QuoteSubmitBefore implements ObserverInterface
         $order->setData(self::DATA_KEY, $rows);
     }
 
+    /**
+     * Whether the current area is the admin.
+     *
+     * @return bool
+     */
     private function isAdmin(): bool
     {
         try {

@@ -12,6 +12,7 @@ use PHPUnit\Framework\TestCase;
 
 class AddressTextBuilderTest extends TestCase
 {
+    /** @var AddressTextBuilder */
     private AddressTextBuilder $builder;
 
     protected function setUp(): void
@@ -87,21 +88,21 @@ class AddressTextBuilderTest extends TestCase
 
     public function testFormatForKnownCodes(): void
     {
-        self::assertSame('html', AddressTextBuilder::formatFor('html', true));
-        self::assertSame('pdf', AddressTextBuilder::formatFor('pdf', true));
-        self::assertSame('oneline', AddressTextBuilder::formatFor('oneline', true));
-        self::assertSame('text', AddressTextBuilder::formatFor('text', false));
+        self::assertSame('html', $this->builder->formatFor('html', true));
+        self::assertSame('pdf', $this->builder->formatFor('pdf', true));
+        self::assertSame('oneline', $this->builder->formatFor('oneline', true));
+        self::assertSame('text', $this->builder->formatFor('text', false));
     }
 
     public function testAnEscapedFormatWithItsOwnCodeGetsEscapedHtml(): void
     {
         // the address formats of Hyvä Checkout are HTML templates with their own codes
-        $format = AddressTextBuilder::formatFor('hyva_checkout_shipping', true);
+        $format = $this->builder->formatFor('hyva_checkout_shipping', true);
         self::assertSame('html', $format);
         self::assertSame(
             '<br />Note: &lt;i&gt;x&lt;/i&gt;<br />Notes: one<br />two',
             $this->builder->build($format, [['label' => 'Note', 'value' => '<i>x</i>'], ['label' => 'Notes', 'value' => "one\ntwo"]], 'Ada<br />United States')
         );
-        self::assertSame('custom_text', AddressTextBuilder::formatFor('custom_text', false), 'an unescaped format stays text');
+        self::assertSame('custom_text', $this->builder->formatFor('custom_text', false), 'an unescaped format stays text');
     }
 }

@@ -14,11 +14,18 @@ use Magento\Framework\App\ResourceConnection;
  */
 class AttributeFormStorage
 {
+    /**
+     * AttributeFormStorage constructor.
+     *
+     * @param ResourceConnection $resource
+     */
     public function __construct(private readonly ResourceConnection $resource)
     {
     }
 
     /**
+     * Load the form codes of the given attributes.
+     *
      * @param int[] $attributeIds
      * @return array<int, string[]> attribute id => form codes
      */

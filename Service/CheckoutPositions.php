@@ -11,7 +11,7 @@ namespace MageOS\CustomerCustomAttributes\Service;
  * The places of the checkout where customer attributes can be shown. The codes are stored in the attribute's validate rules,
  * the checkout layout of the companion module maps every code to a container of the checkout.
  */
-final class CheckoutPositions
+class CheckoutPositions
 {
     public const SHIPPING_ADDRESS_ABOVE = 'shipping_address_above';
     public const SHIPPING_ADDRESS_BELOW = 'shipping_address_below';
@@ -32,30 +32,43 @@ final class CheckoutPositions
     ];
 
     /**
+     * Get the checkout positions with their labels.
+     *
      * @return array<string, string> position code => English label
      */
-    public static function labels(): array
+    public function labels(): array
     {
         return self::LABELS;
     }
 
     /**
+     * Get the codes of the checkout positions.
+     *
      * @return string[]
      */
-    public static function codes(): array
+    public function codes(): array
     {
         return array_keys(self::LABELS);
     }
 
-    public static function isValid(mixed $code): bool
+    /**
+     * Whether the code is a checkout position.
+     *
+     * @param mixed $code
+     * @return bool
+     */
+    public function isValid(mixed $code): bool
     {
         return is_string($code) && isset(self::LABELS[$code]);
     }
 
     /**
      * Positions inside the shipping steps of the checkout. A virtual-only cart has no shipping step, so nothing is shown there.
+     *
+     * @param mixed $code
+     * @return bool
      */
-    public static function isShippingPosition(mixed $code): bool
+    public function isShippingPosition(mixed $code): bool
     {
         return in_array($code, [
             self::SHIPPING_ADDRESS_ABOVE,
@@ -65,7 +78,12 @@ final class CheckoutPositions
         ], true);
     }
 
-    public static function default(): string
+    /**
+     * Get the position used when none is chosen.
+     *
+     * @return string
+     */
+    public function default(): string
     {
         return self::PAYMENT_ABOVE;
     }

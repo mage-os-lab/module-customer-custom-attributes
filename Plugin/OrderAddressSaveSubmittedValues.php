@@ -30,6 +30,18 @@ use Magento\Sales\Model\Order\Address;
  */
 class OrderAddressSaveSubmittedValues
 {
+    /**
+     * OrderAddressSaveSubmittedValues constructor.
+     *
+     * @param AddressAttributeProvider $attributeProvider
+     * @param SnapshotRowBuilder $rowBuilder
+     * @param OrderAddressValueStorage $storage
+     * @param OptionLabels $optionLabels
+     * @param ValueNormalizer $normalizer
+     * @param DateFilter $dateFilter
+     * @param AddressValueValidator $validator
+     * @param VisibilityService $visibility
+     */
     public function __construct(
         private readonly AddressAttributeProvider $attributeProvider,
         private readonly SnapshotRowBuilder $rowBuilder,
@@ -45,6 +57,8 @@ class OrderAddressSaveSubmittedValues
     /**
      * Rejects invalid submitted values before anything is saved; the admin controller shows the message on the form.
      *
+     * @param OrderAddressRepositoryInterface $subject
+     * @param OrderAddressInterface $entity
      * @throws LocalizedException
      */
     public function beforeSave(OrderAddressRepositoryInterface $subject, OrderAddressInterface $entity): void
@@ -67,6 +81,14 @@ class OrderAddressSaveSubmittedValues
         }
     }
 
+    /**
+     * Store the submitted values after an order address is saved.
+     *
+     * @param OrderAddressRepositoryInterface $subject
+     * @param OrderAddressInterface $result
+     * @param OrderAddressInterface $entity
+     * @return OrderAddressInterface
+     */
     public function afterSave(
         OrderAddressRepositoryInterface $subject,
         OrderAddressInterface $result,
@@ -78,6 +100,11 @@ class OrderAddressSaveSubmittedValues
         return $result;
     }
 
+    /**
+     * Store the values posted with the order address form.
+     *
+     * @param Address $address
+     */
     private function saveSubmittedValues(Address $address): void
     {
         $attributes = $this->attributeProvider->getUserDefined();
@@ -124,10 +151,10 @@ class OrderAddressSaveSubmittedValues
     }
 
     /**
-     * The submitted attributes that a dependency rule or the order's customer group hides, for the values the address will have
-     * (the stored snapshot with the submitted values on top).
+     * The submitted attributes that a dependency rule or the order's customer group hides, for the values the address will have (the stored snapshot with the submitted values on top).
      *
-     * @param array<string, string|null> $submitted
+     * @param Address $address
+     * @param array<string,string|null> $submitted
      * @return string[]
      */
     private function hiddenCodes(Address $address, array $submitted): array
@@ -144,6 +171,9 @@ class OrderAddressSaveSubmittedValues
     }
 
     /**
+     * Collect the posted values of the custom attributes.
+     *
+     * @param Address $address
      * @return array<string, string|null> normalised submitted values by attribute code
      */
     private function collectSubmitted(Address $address): array
@@ -158,8 +188,11 @@ class OrderAddressSaveSubmittedValues
     }
 
     /**
-     * Core has already joined a multiselect array into a comma separated string (possibly with an empty first part from
-     * the empty option), and the admin date field posts the date in the admin locale format (e.g. 8/9/27).
+     * Core has already joined a multiselect array into a comma separated string (possibly with an empty first part from the empty option), and the admin date field posts the date in the admin locale format (e.g. 8/9/27).
+     *
+     * @param string $input
+     * @param mixed $raw
+     * @return string|null
      */
     private function readValue(string $input, mixed $raw): ?string
     {

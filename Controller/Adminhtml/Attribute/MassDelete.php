@@ -17,6 +17,9 @@ use Magento\Framework\Controller\ResultFactory;
  */
 class MassDelete extends Attribute implements HttpPostActionInterface
 {
+    /**
+     * Delete the selected attributes.
+     */
     public function execute()
     {
         $redirect = $this->resultFactory->create(ResultFactory::TYPE_REDIRECT);

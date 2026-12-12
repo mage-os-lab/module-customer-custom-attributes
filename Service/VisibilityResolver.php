@@ -23,10 +23,13 @@ namespace MageOS\CustomerCustomAttributes\Service;
 class VisibilityResolver
 {
     /**
+     * Get the codes that the rules and group restrictions leave visible.
+     *
      * @param string[] $codes attribute codes of the form
-     * @param array<string, string|null> $values normalised values by code (multiselect: comma separated)
-     * @param list<array{parent: string, option: string, dependent: string}> $rules
-     * @param array<string, int[]> $groupRestrictions allowed customer group ids by attribute code; no entry = all groups
+     * @param array<string,string|null> $values normalised values by code (multiselect: comma separated)
+     * @param list<array{parent:string,option:string,dependent:string}> $rules
+     * @param array<string,int[]> $groupRestrictions allowed customer group ids by attribute code; no entry = all groups
+     * @param int|null $groupId
      * @return string[] visible codes, in the order of $codes
      */
     public function resolve(array $codes, array $values, array $rules, array $groupRestrictions = [], ?int $groupId = null): array
@@ -76,7 +79,7 @@ class VisibilityResolver
     /**
      * The values with the ones of hidden attributes set to null.
      *
-     * @param array<string, string|null> $values
+     * @param array<string,string|null> $values
      * @param string[] $visible
      * @return array<string, string|null>
      */
@@ -91,6 +94,13 @@ class VisibilityResolver
         return $values;
     }
 
+    /**
+     * Whether a value contains an option.
+     *
+     * @param string|null $value
+     * @param string $option
+     * @return bool
+     */
     private function hasOption(?string $value, string $option): bool
     {
         if ($value === null || $value === '') {
@@ -100,13 +110,15 @@ class VisibilityResolver
     }
 
     /**
-     * The group restrictions as the browser gets them: an empty list for an attribute the group may see, [-1] (no group) for one
-     * it may not. The page so tells the script what applies to this customer without listing the other groups.
+     * The group restrictions as the browser gets them: an empty list for an attribute the group may see, [-1] (no group) for one it may not.
      *
-     * @param array<string, int[]> $groupRestrictions code => allowed customer group ids (no entry or an empty list: all groups)
+     * The page so tells the script what applies to this customer without listing the other groups.
+     *
+     * @param array<string,int[]> $groupRestrictions code => allowed customer group ids (no entry or an empty list: all groups)
+     * @param int|null $groupId
      * @return array<string, int[]>
      */
-    public static function restrictionsForGroup(array $groupRestrictions, ?int $groupId): array
+    public function restrictionsForGroup(array $groupRestrictions, ?int $groupId): array
     {
         $result = [];
         foreach ($groupRestrictions as $code => $groups) {

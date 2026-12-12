@@ -12,6 +12,7 @@ use PHPUnit\Framework\TestCase;
 
 class InputTypeMapTest extends TestCase
 {
+    /** @var InputTypeMap */
     private InputTypeMap $map;
 
     protected function setUp(): void

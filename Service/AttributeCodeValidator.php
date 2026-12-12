@@ -16,34 +16,41 @@ namespace MageOS\CustomerCustomAttributes\Service;
 class AttributeCodeValidator
 {
     /**
+     * Get the error message of an attribute code, null when it is valid.
+     *
+     * @param string $code
+     * @param int $maxLength
      * @param string[] $reservedCodes codes that may not be used (column names of the related tables)
-     * @return string|null error message, null when the code is valid
+     * @return array{message:string,args:list<int|string>}|null the message to translate with its values, null when the code is valid
      */
-    public function validate(string $code, int $maxLength, array $reservedCodes = []): ?string
+    public function validate(string $code, int $maxLength, array $reservedCodes = []): ?array
     {
         if ($code === '') {
-            return 'Attribute code is required.';
+            return ['message' => 'Attribute code is required.', 'args' => []];
         }
         if (!preg_match('/^[a-z][a-z0-9_]*$/', $code)) {
-            return 'Attribute code may only contain lowercase letters, digits and underscores, and must start with a letter.';
+            return [
+                'message' => 'Attribute code may only contain lowercase letters, digits and underscores, and must start with a letter.',
+                'args' => [],
+            ];
         }
         if (strlen($code) > $maxLength) {
-            return sprintf('Attribute code must not be longer than %d characters.', $maxLength);
+            return ['message' => 'Attribute code must not be longer than %1 characters.', 'args' => [$maxLength]];
         }
         if (in_array($code, $reservedCodes, true)) {
-            return sprintf('"%s" is reserved and cannot be used as an attribute code.', $code);
+            return ['message' => '"%1" is reserved and cannot be used as an attribute code.', 'args' => [$code]];
         }
         return null;
     }
 
     /**
-     * The codes that would become one of these columns with the prefix: the quote and the order carry the customer's values as
-     * customer_<code>, so a customer attribute "note" would read and write the column customer_note.
+     * The codes that would become one of these columns with the prefix: the quote and the order carry the customer's values as customer_<code>, so a customer attribute "note" would read and write the column customer_note.
      *
      * @param string[] $columns
+     * @param string $prefix
      * @return string[]
      */
-    public static function prefixedColumnCodes(array $columns, string $prefix): array
+    public function prefixedColumnCodes(array $columns, string $prefix): array
     {
         $codes = [];
         foreach ($columns as $column) {

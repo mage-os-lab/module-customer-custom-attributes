@@ -8,15 +8,17 @@ declare(strict_types=1);
 namespace MageOS\CustomerCustomAttributes\Test\Unit\Service;
 
 use MageOS\CustomerCustomAttributes\Service\ValidateRulesBuilder;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 class ValidateRulesBuilderTest extends TestCase
 {
+    /** @var ValidateRulesBuilder */
     private ValidateRulesBuilder $builder;
 
     protected function setUp(): void
     {
-        $this->builder = new ValidateRulesBuilder();
+        $this->builder = new ValidateRulesBuilder(new \MageOS\CustomerCustomAttributes\Service\EmailTypes(), new \MageOS\CustomerCustomAttributes\Service\CheckoutPositions());
     }
 
     public function testNoRulesForOtherTypes(): void
@@ -89,9 +91,7 @@ class ValidateRulesBuilderTest extends TestCase
         self::assertSame("", $this->builder->formatDate(0));
     }
 
-    /**
-     * @dataProvider displayProvider
-     */
+    #[DataProvider('displayProvider')]
     public function testDisplayAs(string $inputType, string $displayAs, array $expectedRules, bool $expectError): void
     {
         $result = $this->builder->build($inputType, ["display_as" => $displayAs]);

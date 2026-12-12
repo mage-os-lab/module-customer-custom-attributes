@@ -17,6 +17,15 @@ use Magento\Framework\App\Action\HttpPostActionInterface;
 
 class Save extends Relation implements HttpPostActionInterface
 {
+    /**
+     * Save constructor.
+     *
+     * @param Context $context
+     * @param RelationStorage $storage
+     * @param RelationAttributes $attributes
+     * @param RelationValidator $validator
+     * @param RelationFormWarnings $warnings
+     */
     public function __construct(
         Context $context,
         private readonly RelationStorage $storage,
@@ -27,6 +36,9 @@ class Save extends Relation implements HttpPostActionInterface
         parent::__construct($context);
     }
 
+    /**
+     * Validate and save a relation.
+     */
     public function execute()
     {
         $redirect = $this->resultRedirectFactory->create();
@@ -80,6 +92,9 @@ class Save extends Relation implements HttpPostActionInterface
     }
 
     /**
+     * Read the posted rule rows.
+     *
+     * @param mixed $posted
      * @return list<array{parent: string, option: string, dependent: string}>
      */
     private function readRules(mixed $posted): array
