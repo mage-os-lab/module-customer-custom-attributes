@@ -1,5 +1,6 @@
 import { expect, test as base, Browser, BrowserContext, Locator, Page, Request } from '@playwright/test';
 import { execFileSync } from 'child_process';
+import { randomUUID } from 'node:crypto';
 import * as fs from 'fs';
 import * as path from 'path';
 import { signInCustomer } from '../global-setup';
@@ -206,7 +207,7 @@ export async function adminOpen(page: Page, hrefPart: string): Promise<void> {
 
 /** An e-mail no earlier run used; it matches the pattern that `fixtures.php purge` deletes. */
 export function uniqueEmail(prefix = 'shopper'): string {
-    return `${prefix}-e2e-${Date.now()}-${Math.floor(Math.random() * 1000)}@example.com`;
+    return `${prefix}-e2e-${randomUUID()}@example.com`;
 }
 
 /**
