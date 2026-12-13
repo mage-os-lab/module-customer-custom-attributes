@@ -37,8 +37,9 @@ async function adminToken(request: APIRequestContext): Promise<string> {
 }
 
 const flat = (html: string) => html.replace(/\s+/g, ' ');
-const heading = (html: string): string => (flat(html).match(/<h3[^>]*>\s*([^<]*?)\s*<\/h3>/g) ?? [])
-    .map((h) => h.replace(/<[^>]+>/g, '').trim()).find((h) => h === HEADING_IT || h === 'Additional Information') ?? '';
+const heading = (html: string): string => [...flat(html).matchAll(/<h3(?:\s[^>]*)?>([^<]*)<\/h3>/g)]
+    .map(([, text]) => text.trim())
+    .find((text) => text === HEADING_IT || text === 'Additional Information') ?? '';
 
 /** An admin order of the ITA store view for a customer of the Italy website with a value of the attribute; returns the order id. */
 async function italianOrder(page: Page, email: string): Promise<string> {
