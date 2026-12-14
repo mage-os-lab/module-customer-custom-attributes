@@ -18,7 +18,7 @@ With this module you add those questions yourself, in the admin, without a devel
   says the parcel can be left outside.
 - **Every value is kept on the order.** You see it in the admin order, and you can list it in the order and invoice emails.
 
-The module is made for shops that use the **Hyvä** theme and the **Hyvä Checkout**.
+The module is made first for shops that use the **Hyvä** theme and the **Hyvä Checkout**; see "Good to know" for Luma.
 
 ![Customer fields in the Hyvä Checkout](images/checkout.webp)
 
@@ -27,7 +27,7 @@ The module is made for shops that use the **Hyvä** theme and the **Hyvä Checko
 You need:
 
 - a store running Magento Open Source 2.4.9 or Mage-OS,
-- the Hyvä theme, and Hyvä Checkout if you want the fields in the checkout,
+- the Hyvä theme (with Hyvä Checkout if you want customer fields in the checkout) or the Luma theme,
 - someone who can install modules on your store: your developer, agency or hosting partner. Installing takes a few
   minutes; everything after that is done by you in the admin.
 
@@ -285,6 +285,7 @@ The screenshots in this guide come from this setup. It takes about fifteen minut
 - **Removing the module.** Delete the fields you no longer need in the admin first, then ask your developer to uninstall the
   module (see the [installation guide](guide/02-installation.md)). Orders keep their answers as long as the module's order data
   is kept.
-- **The Luma theme** is not supported by this version; the module is built for Hyvä.
+- **The Luma theme** works too: the account forms and the address forms of the Luma checkout. Customer fields in their own
+  places in the checkout need Hyvä Checkout.
 
 More answers are in [Troubleshooting](guide/09-troubleshooting.md).
