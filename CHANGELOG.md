@@ -12,12 +12,12 @@ For what the module does, see the [user guide](docs/guide/README.md).
 ### Added
 - `SECURITY.md`: how to report a vulnerability.
 - README: installation (with the GitHub repositories), compatibility and troubleshooting.
-
-### Fixed
-- The guide for store owners said Luma is not supported.
 - `.mage-os-standards.json`: the result of the Mage-OS module-standards review.
 - Integration tests (`Test/Integration`) of the values on their way from the cart to the order; CI runs them.
 - CI runs the Mage-OS check-extension checks and `composer audit`; Dependabot keeps Composer and GitHub Actions current.
+
+### Fixed
+- The guide for store owners said Luma is not supported.
 
 ### Changed
 - PHPStan runs at level 8 (was 5); type declarations and null checks were completed for it. Its ignore list is shorter.
