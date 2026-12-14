@@ -68,6 +68,9 @@ export async function fillLumaShipping(page: Page, overrides: Record<string, str
 /** Chooses the only shipping method and goes to the payment step. */
 export async function lumaNext(page: Page): Promise<void> {
     await page.locator('#checkout-shipping-method-load input[type=radio]').first().check();
+    // Core estimates the rates 2 s after the last address edit and replaces the quote's shipping address. A click before that leaves the
+    // billing address a copy of the old one, so the payment step opens with "same as shipping" unticked.
+    await page.waitForTimeout(2500);
     await page.locator('button.continue').click();
     await expect(page.locator('input[name="payment[method]"][value="checkmo"]')).toBeVisible({ timeout: 30_000 });
 }

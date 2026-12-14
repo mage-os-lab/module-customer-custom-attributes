@@ -74,6 +74,8 @@
         {"entity": "address", "code": "e2e_a_ndep", "label": "E2E Address Nested Leaf", "input": "text"},
         {"entity": "address", "code": "e2e_a_osel", "label": "E2E Address Option Parent", "input": "select", "options": ["Alpha", "Beta"]},
         {"entity": "address", "code": "e2e_a_odep", "label": "E2E Address Option Dependent", "input": "text"},
+        {"entity": "address", "code": "e2e_a_dsel", "label": "E2E Address Removed Option Parent", "input": "select", "options": ["Alpha", "Beta"]},
+        {"entity": "address", "code": "e2e_a_ddep", "label": "E2E Address Removed Option Dependent", "input": "text"},
         {"entity": "address", "code": "e2e_a_xsel", "label": "E2E Address Delete Parent", "input": "select", "options": ["Alpha", "Beta"]},
         {"entity": "address", "code": "e2e_a_xdep", "label": "E2E Address Delete Dependent", "input": "text", "groups": [0, 1, 2, 3]}
     ],
@@ -104,6 +106,8 @@
          ]},
         {"name": "E2E address option deletion relation", "entity": "address",
          "rules": [{"parent": "e2e_a_osel", "option": "Alpha", "dependent": "e2e_a_odep"}]},
+        {"name": "E2E address removed option relation", "entity": "address",
+         "rules": [{"parent": "e2e_a_dsel", "option": "Alpha", "dependent": "e2e_a_ddep"}]},
         {"name": "E2E address attribute deletion relation", "entity": "address",
          "rules": [{"parent": "e2e_a_xsel", "option": "Alpha", "dependent": "e2e_a_xdep"}]}
     ],

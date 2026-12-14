@@ -4,32 +4,33 @@ import { benchCommand, expect, field, openCheckoutAsGuest, requireFixtures, test
  * DEP16: a parent option deleted later, and an attribute deleted later.
  *
  * The deletions are done on the store with the same code the admin uses (`fixtures.php delete-option` / `delete-attribute`, through
- * the bench command E2E_FIXTURE_CMD). Each test has its own pair of fixture attributes, so the other tests are not affected.
- * - e2e_a_osel / e2e_a_odep: odep shows when osel is "Alpha". After "Alpha" is deleted the rule can never match.
+ * the bench command E2E_FIXTURE_CMD). Each test has its own pair of fixture attributes, so the other tests are not affected:
+ * what a test here deletes stays deleted until the next seed.
+ * - e2e_a_dsel / e2e_a_ddep: odep shows when osel is "Alpha". After "Alpha" is deleted the rule can never match.
  * - e2e_a_xsel / e2e_a_xdep: xdep shows when xsel is "Alpha" and is limited to customer groups. After xdep is deleted its rule and
  *   its group restrictions are gone.
  */
 test('after a parent option is deleted the rule never matches', { tag: ['@DEP16'] }, async ({ page, magewire }) => {
     await openCheckoutAsGuest(page);
-    await requireFixtures(page, ['e2e_a_osel', 'e2e_a_odep']);
+    await requireFixtures(page, ['e2e_a_dsel', 'e2e_a_ddep']);
 
     // before: the rule works
-    await field(page, 'e2e_a_osel').selectOption({ label: 'Alpha' });
+    await field(page, 'e2e_a_dsel').selectOption({ label: 'Alpha' });
     await magewire.idle();
-    await expect(field(page, 'e2e_a_odep')).toBeVisible();
+    await expect(field(page, 'e2e_a_ddep')).toBeVisible();
 
-    const output = benchCommand('E2E_FIXTURE_CMD', ['delete-option', 'e2e_a_osel', 'Alpha']);
-    expect(output).toContain('deleted  option "Alpha" of e2e_a_osel');
+    const output = benchCommand('E2E_FIXTURE_CMD', ['delete-option', 'e2e_a_dsel', 'Alpha']);
+    expect(output).toContain('deleted  option "Alpha" of e2e_a_dsel');
 
     // after: the option is gone from the form and the dependent can no longer be shown
     await page.goto('/checkout/');
-    await expect(field(page, 'e2e_a_osel')).toBeVisible();
-    const options = await field(page, 'e2e_a_osel').locator('option').allInnerTexts();
+    await expect(field(page, 'e2e_a_dsel')).toBeVisible();
+    const options = await field(page, 'e2e_a_dsel').locator('option').allInnerTexts();
     expect(options.map((text) => text.trim())).not.toContain('Alpha');
     expect(options.map((text) => text.trim())).toContain('Beta');
-    await field(page, 'e2e_a_osel').selectOption({ label: 'Beta' });
+    await field(page, 'e2e_a_dsel').selectOption({ label: 'Beta' });
     await magewire.idle();
-    await expect(field(page, 'e2e_a_odep')).toBeHidden();
+    await expect(field(page, 'e2e_a_ddep')).toBeHidden();
 });
 
 test('after an attribute is deleted its rules and group restrictions are gone', { tag: ['@DEP16'] }, async ({ page, magewire }) => {

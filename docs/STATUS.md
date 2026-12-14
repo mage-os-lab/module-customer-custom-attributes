@@ -58,6 +58,16 @@ on Magento 2.4.9 with the third-party modules switched off in the test installat
 After the `(string)` casts in the admin controllers and the attribute edit block, the admin and ACL browser specs were run again
 (48 browser tests, 75 API checks and 21 database checks, no failures).
 
+Full run of 2026-12-12 on `main` (one-page checkout, without `--variants`, about two hours): 75 API checks and 21 database checks
+passed; browser tests 261 passed, 3 failed, 4 skipped (no session or variant command). The 3 failures (LUM5 to LUM8) came from
+the tests: DEP16 deleted an option of a fixture attribute that the Luma tests use later. DEP16 now has its own two attributes. The
+re-run of those spec files passed these, and failed LUM14 and LUM15, which had passed in the full run: with a click on Next
+within about 2 seconds of the last address edit, core Luma's delayed rate estimate replaces the shipping address, and the payment
+step opens with "My billing and shipping address are the same" unticked. The test helper now waits before Next; after that all
+Luma tests passed (19 browser tests, 75 API and 21 database checks). The whole suite was not run again after these two test
+changes. That a shopper sees the same unticked box without the module was not checked. The multi-step and mobile checkout
+tests were not run.
+
 ## Open
 - Performance with the module on and off: measured twice (TESTING.md, ROB4: all pages within the noise of a developer-mode test store, including the logged-in checkout and the admin order create page, same number of requests of the shop itself, time to first byte at most 100 ms more); production mode measured once (checkout about 140 ms more with the module, same number of requests); a cold cache is not measured. These figures date from before the checkout query reduction (see
   CHANGELOG). After it, a guest checkout page runs 10 module queries instead of 38 (122 instead of 150 in total). The timings were
