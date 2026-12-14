@@ -2,9 +2,13 @@
 
 ## Install
 
+The packages are not on Packagist or the Mage-OS repository yet, so add their GitHub repositories first.
+
 ```bash
+composer config repositories.mageos-cca vcs https://github.com/mage-os-lab/module-customer-custom-attributes
 composer require mage-os/module-customer-custom-attributes
 # With Hyvä Checkout also:
+composer config repositories.mageos-cca-hyva vcs https://github.com/mage-os-lab/module-customer-custom-attributes-hyva-checkout
 composer require mage-os/module-customer-custom-attributes-hyva-checkout
 
 bin/magento module:enable MageOS_CustomerCustomAttributes

@@ -40,6 +40,8 @@ Send these steps to the person who looks after your store. They are the usual st
 1. Install the module, and the Hyvä Checkout add-on if you use the Hyvä Checkout:
 
    ```bash
+   composer config repositories.mageos-cca vcs https://github.com/mage-os-lab/module-customer-custom-attributes
+   composer config repositories.mageos-cca-hyva vcs https://github.com/mage-os-lab/module-customer-custom-attributes-hyva-checkout
    composer require mage-os/module-customer-custom-attributes
    composer require mage-os/module-customer-custom-attributes-hyva-checkout
    ```

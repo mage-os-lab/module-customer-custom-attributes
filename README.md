@@ -60,6 +60,51 @@ the releases page). **For developers:** the [user guide](docs/guide/README.md) a
 
 > Version 0.1.2. See [docs/STATUS.md](docs/STATUS.md) for what is built and verified.
 
+## Requirements and compatibility
+
+Magento Open Source 2.4.9 (or Mage-OS), PHP 8.3, 8.4 or 8.5. The module is not tested on older Magento versions.
+Hyvä Theme and Hyvä Checkout are the target storefront: Hyvä Checkout
+1.3.15 or newer (tested on 1.3.15 and 3.0.2).
+
+For Hyvä Checkout (live hiding by dependency rules and customer group, radio/checkbox display) also install
+`mage-os/module-customer-custom-attributes-hyva-checkout`; it is separate so this module compiles without Hyvä Checkout.
+
+| | Support |
+|---|---|
+| Hyvä Theme and Hyvä Checkout | yes; live hiding and the customer attribute sections in the checkout need the companion module |
+| Luma theme and checkout | account forms and checkout address forms; no customer attribute sections in the checkout |
+| REST API | yes, see [API](docs/guide/08-api.md) |
+| GraphQL | not supported |
+
+## Installation
+
+The packages are not on Packagist or the Mage-OS repository yet, so add the GitHub repository first:
+
+```bash
+composer config repositories.mageos-cca vcs https://github.com/mage-os-lab/module-customer-custom-attributes
+composer require mage-os/module-customer-custom-attributes
+bin/magento module:enable MageOS_CustomerCustomAttributes
+bin/magento setup:upgrade
+bin/magento cache:flush
+```
+
+With Hyvä Checkout, also install the companion module (both on the same version):
+
+```bash
+composer config repositories.mageos-cca-hyva vcs https://github.com/mage-os-lab/module-customer-custom-attributes-hyva-checkout
+composer require mage-os/module-customer-custom-attributes-hyva-checkout
+bin/magento module:enable MageOS_CustomerCustomAttributesHyvaCheckout
+bin/magento setup:upgrade
+bin/magento cache:flush
+```
+
+In production mode also run `bin/magento setup:di:compile` and `bin/magento setup:static-content:deploy`. Upgrading, installing on a
+store that already has customer attributes, disabling and uninstalling: [Installation](docs/guide/02-installation.md).
+`bin/magento module:uninstall -r` drops the module's tables; the attributes themselves stay (delete them in the admin first).
+
+Then create a field under **Stores > Attributes > Customer Attributes** or **Customer Address Attributes**, tick where it shows in
+**Show in Forms**, and flush the cache. [Managing attributes](docs/guide/03-managing-attributes.md) walks through it.
+
 ## Goal
 
 Let a store admin define custom customer and customer address attributes, show them in Hyvä Theme and Hyvä Checkout
@@ -230,16 +275,15 @@ Luma (Magento/luma, Magento/blank and themes based on them) shows the same field
 4. `Observer/OrderAddressSaveAfter` writes the snapshot rows; `OrderAddressLoadAfter` exposes them as the
    `mageos_cca_attributes` data on the order address (display reads only this).
 
-## Requirements
+## Troubleshooting
 
-Magento Open Source 2.4.9 (or Mage-OS), PHP 8.3, 8.4 or 8.5. The module is not tested on older Magento versions.
-Hyvä Theme and Hyvä Checkout are the target storefront: Hyvä Checkout
-1.3.15 or newer (tested on 1.3.15 and 3.0.2).
+- **A field does not show:** the attribute must be enabled (also for the website), its form ticked in **Show in Forms**, and the
+  customer's group allowed; then flush the cache. In Hyvä Checkout the companion module must be enabled.
+- **Fields look unstyled in Hyvä:** run `bin/magento hyva:config:generate` and rebuild the theme's Tailwind CSS.
+- **The order is refused with "X is a required value":** the attribute is required but not in that checkout form. Tick "Checkout
+  Address Forms" for it, or make it optional.
 
-For Hyvä Checkout (live hiding by dependency rules and customer group, radio/checkbox display) also install
-`mage-os/module-customer-custom-attributes-hyva-checkout`; it is separate so this module compiles without Hyvä Checkout.
-
-`bin/magento module:uninstall -r` drops the module's tables; the attributes themselves stay (delete them in the admin first).
+More cases: [Troubleshooting](docs/guide/09-troubleshooting.md).
 
 ## Documentation
 
